@@ -278,8 +278,8 @@
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 180 / 100;
-    background-image: url("../assets/red-plane.png");
+    aspect-ratio: 180 / 130;
+    background-image: url("../assets/rocket5.gif");
     background-repeat: no-repeat;
     background-position: center;
     background-size: contain;
@@ -623,8 +623,8 @@
   }
 
   .jet-sprite {
-    aspect-ratio: 180 / 100 !important;
-    background-image: url("../assets/red-plane.png") !important;
+    aspect-ratio: 180 / 130 !important;
+    background-image: url("../assets/rocket5.gif") !important;
     background-repeat: no-repeat !important;
     background-position: center !important;
     background-size: contain !important;
