@@ -1,16 +1,16 @@
 const routes = {
-  "/api/payment-store": require("../../api/payment-store.js"),
-  "/api/nardopay-webhook": require("../../api/nardopay-webhook.js"),
-  "/api/rounds": require("../../api/rounds.js"),
-  "/api/time": require("../../api/time.js"),
-  "/api/invoice-status": require("../../api/invoice-status.js"),
-  "/api/create-invoice": require("../../api/create-invoice.js"),
-  "/api/ipn": require("../../api/ipn.js"),
-  "/api/footballMatches": require("../../api/footballMatches.js"),
-  "/api/patalink-config": require("../../api/patalink-config.js"),
-  "/api/patalink-status": require("../../api/patalink-status.js"),
-  "/api/patalink-payout": require("../../api/patalink-payout.js"),
-  "/api/patalink-payout-status": require("../../api/patalink-payout-status.js"),
+  "/api/payment-store": require("./api/payment-store.js"),
+  "/api/nardopay-webhook": require("./api/nardopay-webhook.js"),
+  "/api/rounds": require("./api/rounds.js"),
+  "/api/time": require("./api/time.js"),
+  "/api/invoice-status": require("./api/invoice-status.js"),
+  "/api/create-invoice": require("./api/create-invoice.js"),
+  "/api/ipn": require("./api/ipn.js"),
+  "/api/footballMatches": require("./api/footballMatches.js"),
+  "/api/patalink-config": require("./api/patalink-config.js"),
+  "/api/patalink-status": require("./api/patalink-status.js"),
+  "/api/patalink-payout": require("./api/patalink-payout.js"),
+  "/api/patalink-payout-status": require("./api/patalink-payout-status.js"),
 };
 
 function normalizeHeaders(headers = {}) {

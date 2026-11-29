@@ -3,6 +3,10 @@
   publish = "build"
   functions = "netlify/functions"
 
+[functions]
+  node_bundler = "zisi"
+  included_files = ["netlify/functions/api/**", "netlify/functions/lib/**"]
+
 [[redirects]]
   from = "/api/*"
   to = "/.netlify/functions/api?__route=/api/:splat"
