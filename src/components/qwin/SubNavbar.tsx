@@ -10,7 +10,7 @@ const MAIN_ITEMS = [
   { label: "Casino", image: "/assets/nav/casino.png", path: "/casino" },
   { label: "Aviator", image: "/assets/nav/aviator.png", path: "/aviator" },
   { label: "Free2Play", image: "/assets/nav/free2play.png" },
-  { label: "SpinBet Leagues", image: "/assets/nav/leagues.png" },
+  { label: "bet365 Leagues", image: "/assets/nav/leagues.png" },
   { label: "Crash Games", image: "/assets/nav/crash.png", path: "/crash-games" },
 ];
 

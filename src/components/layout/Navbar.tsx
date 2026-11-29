@@ -24,7 +24,7 @@ export default function Navbar() {
       <nav className="site-navbar">
         <div className="nav-inner">
           <Link to="/" className="nav-logo">
-            <img src="/assets/spinbet-logo.png" alt="SpinBet logo" className="logo-img" />
+            <img src="/assets/bet365-logo.png" alt="bet365 logo" className="logo-img" />
           </Link>
 
           <div className="nav-right">

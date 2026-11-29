@@ -114,7 +114,7 @@ export default function DepositPage() {
       <div className="w1-topbar">
         <div className="w1-topbar-inner">
           <button className="w1-back" onClick={() => window.history.back()} aria-label="Back">‹</button>
-          <img src="/assets/spinbet-logo.png" alt="SpinBet" className="w1-logo" />
+          <img src="/assets/bet365-logo.png" alt="bet365" className="w1-logo" />
           <div className="w1-tabs">
             <span className="w1-tab on">Deposit</span>
             <Link to="/withdraw" className="w1-tab">Withdraw</Link>

@@ -318,8 +318,8 @@ export default function MomoDeposit() {
               customText={`Pay ${applied.amount.toLocaleString()} RWF via MTN`}
               customColor="#16a34a"
               themeColor="#16a34a"
-              companyName="SpinBet"
-              creatorName="SpinBet"
+              companyName="bet365"
+              creatorName="bet365"
               callbackUrl={window.location.origin + window.location.pathname}
               onSuccess={onModalSuccess}
             />

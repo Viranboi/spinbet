@@ -145,7 +145,7 @@ export default function HomePage() {
       ))}
       <div className="sb-side-promo">
         <div className="sb-side-promo-title">WEEKLY FREE SPINS</div>
-        <div className="sb-side-promo-sub">Every Wednesday on SpinBet</div>
+        <div className="sb-side-promo-sub">Every Wednesday on bet365</div>
         <button onClick={() => navigate("/promotions")}>Learn More</button>
       </div>
     </nav>
@@ -162,7 +162,7 @@ export default function HomePage() {
           {/* ===== 3 promo banners ===== */}
           <section className="sb-banners">
             <div className="sb-banner">
-              <div className="sb-banner-kicker">SPINBET EXCLUSIVE</div>
+              <div className="sb-banner-kicker">BET365 EXCLUSIVE</div>
               <h2>MORE WAYS<br />TO WIN</h2>
               <p>New drops every week with huge prizes</p>
               <button className="sb-btn-gold" onClick={() => openAuth("register")}>Join Now</button>
@@ -178,7 +178,7 @@ export default function HomePage() {
             <div className="sb-banner">
               <div className="sb-banner-kicker">EVERY WEDNESDAY</div>
               <h2>WEEKLY<br />FREE SPINS</h2>
-              <p>Deposit &amp; get rewarded on SpinBet</p>
+              <p>Deposit &amp; get rewarded on bet365</p>
               <button className="sb-btn-ghost" onClick={() => navigate("/promotions")}>Learn More</button>
               <span className="sb-banner-art">🪙</span>
             </div>
@@ -282,7 +282,7 @@ export default function HomePage() {
       </div>
 
       <footer className="sb-footer">
-        <span className="sb-f-brand">SPINBET © {new Date().getFullYear()}</span>
+        <span className="sb-f-brand">BET365 © {new Date().getFullYear()}</span>
         <span>18+ Play responsibly. Aviator &amp; Mines — provably fair.</span>
       </footer>
 

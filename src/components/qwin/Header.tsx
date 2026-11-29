@@ -43,8 +43,8 @@ export default function Header({ onMenu }: { onMenu?: () => void }) {
     <>
       <header className="wn-header">
         <div className="wn-header-left">
-          <Link to="/" className="wn-logo" aria-label="SpinBet home">
-            <img src="/assets/spinbet-logo.png" alt="SpinBet" />
+          <Link to="/" className="wn-logo" aria-label="bet365 home">
+            <img src="/assets/bet365-logo.png" alt="bet365" />
           </Link>
         </div>
 

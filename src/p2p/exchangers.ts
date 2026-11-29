@@ -67,7 +67,7 @@ export function seedExchangers(): Exchanger[] {
   return [
     ex(
       "official",
-      "SpinBet Official",
+      "bet365 Official",
       "#FCD535",
       true,
       true,

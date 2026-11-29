@@ -44,15 +44,15 @@ export interface Banner {
 }
 
 export const BANNERS: Banner[] = [
-  { img: "/assets/Home-1.webp", alt: "SpinBet Home" },
-  { img: "/assets/image1.webp", alt: "SpinBet Promo 1" },
-  { img: "/assets/image2.webp", alt: "SpinBet Promo 2" },
-  { img: "/assets/image3.webp", alt: "SpinBet Promo 3" },
-  { img: "/assets/image4.webp", alt: "SpinBet Promo 4" },
-  { img: "/assets/image5.webp", alt: "SpinBet Promo 5" },
-  { img: "/assets/image6.webp", alt: "SpinBet Promo 6" },
-  { img: "/assets/image7.webp", alt: "SpinBet Promo 7" },
-  { img: "/assets/image8.webp", alt: "SpinBet Promo 8" },
+  { img: "/assets/Home-1.webp", alt: "bet365 Home" },
+  { img: "/assets/image1.webp", alt: "bet365 Promo 1" },
+  { img: "/assets/image2.webp", alt: "bet365 Promo 2" },
+  { img: "/assets/image3.webp", alt: "bet365 Promo 3" },
+  { img: "/assets/image4.webp", alt: "bet365 Promo 4" },
+  { img: "/assets/image5.webp", alt: "bet365 Promo 5" },
+  { img: "/assets/image6.webp", alt: "bet365 Promo 6" },
+  { img: "/assets/image7.webp", alt: "bet365 Promo 7" },
+  { img: "/assets/image8.webp", alt: "bet365 Promo 8" },
 ];
 
 export const SIDE_BANNER = "/assets/customer-care.webp";

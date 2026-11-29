@@ -2,7 +2,7 @@ import React, { useState } from "react";
 import { Link } from "react-router-dom";
 import { Copy, ShieldCheck, X } from "lucide-react";
 import { toast } from "react-toastify";
-import logoUrl from "../../assets/spinbet-logo.png";
+import logoUrl from "../../assets/bet365-logo.png";
 import { useAuth } from "../../auth/AuthContext";
 import { auth } from "../../firebase";
 import "./Footer.scss";
@@ -49,8 +49,8 @@ export default function Footer() {
           <div className="footer-grid">
             <div className="footer-brand">
               <div className="footer-logo">
-                <img src={logoUrl} alt="SpinBet logo" className="logo-img" />
-                <span className="logo-text">SpinBet</span>
+                <img src={logoUrl} alt="bet365 logo" className="logo-img" />
+                <span className="logo-text">bet365</span>
               </div>
               <p className="footer-desc">
                 The premier online betting platform for Africa.
@@ -94,7 +94,7 @@ export default function Footer() {
           </div>
 
           <div className="footer-bottom">
-            <p>&copy; 2026 SpinBet. All rights reserved. 18+ Only. Bet responsibly.</p>
+            <p>&copy; 2026 bet365. All rights reserved. 18+ Only. Bet responsibly.</p>
             <button className="copy-bet-trigger" type="button" onClick={() => setOpen(true)}>
               <Copy size={15} /> Copy betting
             </button>

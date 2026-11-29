@@ -33,7 +33,7 @@ const OddsPage = React.lazy(() => import('./pages/OddsPage'));
 const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage'));
 
 initAudio();
-console.info("[SpinBet] odds-sync v3 (server-authoritative)");
+console.info("[bet365] odds-sync v3 (server-authoritative)");
 
 const isPredictorDomain = /(^|\.)aviatorpredictor\.store$/.test(window.location.hostname);
 

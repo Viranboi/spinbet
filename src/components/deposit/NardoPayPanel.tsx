@@ -298,7 +298,7 @@ export default function NardoPayPanel() {
         <div className="mr-header-icon np-header-icon"><ExternalLink size={23} strokeWidth={2.2} /></div>
         <div className="mr-header-text">
           <h2>MoMo payment</h2>
-          <p>Pay securely, then your SpinBet balance updates here automatically.</p>
+          <p>Pay securely, then your bet365 balance updates here automatically.</p>
         </div>
         <span className="mr-online"><i /> Auto-credit</span>
       </div>

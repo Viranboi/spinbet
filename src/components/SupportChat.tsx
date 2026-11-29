@@ -131,7 +131,7 @@ export default function SupportChat() {
           </div>
 
           <div className="sp-body" ref={bodyRef}>
-            <div className="sp-day">🔒 Private chat with SpinBet Support</div>
+            <div className="sp-day">🔒 Private chat with bet365 Support</div>
             {messages.length === 0 ? (
               <div className="sp-empty">
                 <span className="sp-empty-ico">👋</span>
