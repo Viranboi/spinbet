@@ -51,13 +51,8 @@ async function api(action: string, payload: Record<string, unknown> = {}) {
   let token = "";
   if (auth.currentUser) {
     try {
-      token = await auth.currentUser.getIdToken(true);
-    } catch {
-      try { await auth.signOut(); } catch {}
-      const error = new Error("Your session expired. Please log in again.") as Error & { status?: number };
-      error.status = 401;
-      throw error;
-    }
+      token = await auth.currentUser.getIdToken();
+    } catch {}
   }
   const response = await fetch("/api/payment-store", {
     method: "POST",
@@ -138,7 +133,6 @@ export default function MomoRequestPanel() {
       } catch (error: any) {
         if (error?.status === 401) {
           try { localStorage.removeItem(OUTBOX_KEY); } catch {}
-          try { await auth.signOut(); } catch {}
         } else if (error?.status && error.status >= 400 && error.status < 500) {
           try { localStorage.removeItem(OUTBOX_KEY); } catch {}
         }
@@ -217,8 +211,7 @@ export default function MomoRequestPanel() {
     } catch (error: any) {
       if (error?.status === 401) {
         try { localStorage.removeItem(OUTBOX_KEY); } catch {}
-        try { await auth.signOut(); } catch {}
-        toast.error("Your session expired. Please log in again.");
+        toast.error("Session expired. Please log out and sign in again.");
       } else if (!error?.status || error.status >= 500) {
         try { localStorage.setItem(OUTBOX_KEY, JSON.stringify({ amountRwf, phone: normalized, clientId })); } catch {}
         toast.warn("Saved on this device. It will retry automatically.");
