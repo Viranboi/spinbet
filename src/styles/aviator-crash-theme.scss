@@ -1,24 +1,25 @@
 .aviator-page {
-  --av-bg: #070c14;
-  --av-panel: #101827;
-  --av-panel-2: #162032;
-  --av-line: #243049;
-  --av-text: #f2f6ff;
-  --av-muted: #8c9bb4;
-  --av-green: #2fce7a;
-  --av-green-dark: #159c55;
-  --av-orange: #ff9f2e;
-  --av-red: #ef4a5b;
-  --av-blue: #5b8cff;
-  --av-purple: #a96cff;
-  --av-gold: #ffc94d;
+  --av-bg: #0e0e0e;
+  --av-panel: #1b1c1d;
+  --av-panel-2: #252528;
+  --av-line: #2a2b2e;
+  --av-text: #d2d2d2;
+  --av-muted: #83878e;
+  --av-green: #28a909;
+  --av-green-dark: #218708;
+  --av-orange: #d07206;
+  --av-red: #cb011a;
+  --av-blue: #34b4ff;
+  --av-purple: #913efa;
+  --av-gold: #e69308;
 
   min-height: 100vh;
   color: var(--av-text);
+  font-family: Roboto, sans-serif;
   background:
-    radial-gradient(circle at 18% 12%, rgba(47, 206, 122, 0.1), transparent 26%),
-    radial-gradient(circle at 84% 8%, rgba(91, 140, 255, 0.1), transparent 24%),
-    linear-gradient(180deg, #0a111c 0%, var(--av-bg) 100%);
+    radial-gradient(circle at 18% 12%, rgba(40, 169, 9, 0.08), transparent 26%),
+    radial-gradient(circle at 84% 8%, rgba(29, 122, 202, 0.08), transparent 24%),
+    linear-gradient(180deg, #141516 0%, var(--av-bg) 100%);
 
   .main-container {
     min-height: 100vh;
@@ -27,27 +28,27 @@
 
   .avi-topbar {
     height: 44px !important;
-    background: #050a12 !important;
+    background: #0e0e0e !important;
     border-bottom: 1px solid var(--av-line);
     box-shadow: 0 4px 18px rgba(0, 0, 0, 0.35);
 
     button {
-      background: linear-gradient(180deg, #2fce7a, #159c55) !important;
+      background: linear-gradient(180deg, #28a909, #218708) !important;
       border: 0 !important;
       border-radius: 8px !important;
       color: #06120b !important;
       padding: 6px 24px !important;
-      box-shadow: 0 4px 14px rgba(47, 206, 122, 0.24);
+      box-shadow: 0 4px 14px rgba(40, 169, 9, 0.24);
     }
   }
 
   .avi-subbar {
     top: 44px !important;
-    border-bottom: 1px solid rgba(36, 48, 73, 0.7);
+    border-bottom: 1px solid rgba(42, 43, 46, 0.7);
   }
 
   .header-container.header-soft-dark {
-    background: linear-gradient(90deg, #0d1523, #111b2c 55%, #0d1523) !important;
+    background: linear-gradient(90deg, #0e0e0e, #1b1c1d 55%, #0e0e0e) !important;
   }
 
   .header-hamburger {
@@ -68,7 +69,7 @@
 
   .info-board,
   .bets-block {
-    background: linear-gradient(180deg, var(--av-panel), #0c1421);
+    background: linear-gradient(180deg, var(--av-panel), #141516);
     border: 1px solid var(--av-line);
     border-radius: 12px;
     box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
@@ -77,7 +78,7 @@
   .bet-block-nav,
   .navigation-switcher-wrapper,
   .navigation-switcher {
-    background: #0b1320;
+    background: #101112;
     border-radius: 9px;
     padding: 3px;
   }
@@ -108,7 +109,7 @@
   .bet-item,
   .history-i {
     background: rgba(255, 255, 255, 0.025);
-    border-bottom: 1px solid rgba(36, 48, 73, 0.65);
+    border-bottom: 1px solid rgba(42, 43, 46, 0.65);
     border-radius: 8px;
     color: var(--av-text);
   }
@@ -134,7 +135,7 @@
 
   .live-dot {
     background: var(--av-green);
-    box-shadow: 0 0 0 4px rgba(47, 206, 122, 0.12);
+    box-shadow: 0 0 0 4px rgba(40, 169, 9, 0.12);
   }
 
   .stats,
@@ -154,18 +155,18 @@
 
   .payout .item.blue,
   .bubble-multiplier.blue {
-    background: linear-gradient(180deg, #6f9cff, #416cdb);
+    background: linear-gradient(180deg, #34b4ff, #2192dd);
   }
 
   .payout .item.purple,
   .bubble-multiplier.purple {
-    background: linear-gradient(180deg, #bb7dff, #8447e8);
+    background: linear-gradient(180deg, #913efa, #7a2ad0);
   }
 
   .payout .item.big,
   .bubble-multiplier.big {
-    background: linear-gradient(180deg, #ffd66b, #ff9e2e);
-    color: #211401;
+    background: #c017b4;
+    color: #ffffff;
   }
 
   .payouts-block {
@@ -181,9 +182,9 @@
   .stage-canvas,
   .crash-container {
     background:
-      radial-gradient(circle at 50% 35%, rgba(47, 206, 122, 0.1), transparent 38%),
-      radial-gradient(circle at 20% 90%, rgba(91, 140, 255, 0.08), transparent 36%),
-      linear-gradient(180deg, #0d1727 0%, #060b13 100%) !important;
+      radial-gradient(circle at 50% 35%, rgba(40, 169, 9, 0.1), transparent 38%),
+      radial-gradient(circle at 20% 90%, rgba(52, 180, 255, 0.08), transparent 36%),
+      linear-gradient(180deg, #141516 0%, #0e0e0e 100%) !important;
     border: 1px solid var(--av-line);
     border-radius: 14px;
   }
@@ -208,17 +209,17 @@
   .crashtext {
     color: #fff;
     font-weight: 900;
-    text-shadow: 0 6px 26px rgba(47, 206, 122, 0.34);
+    text-shadow: 0 6px 26px rgba(40, 169, 9, 0.34);
   }
 
   .crashtext.red {
     color: var(--av-red);
-    text-shadow: 0 6px 26px rgba(239, 74, 91, 0.34);
+    text-shadow: 0 6px 26px rgba(203, 1, 26, 0.34);
   }
 
   .flew-away {
     color: #fff;
-    background: linear-gradient(180deg, #ff5e6c, #d92f43);
+    background: linear-gradient(180deg, #e84354, #a90016);
     border-radius: 8px;
     padding: 3px 10px;
     letter-spacing: 0.08em;
@@ -288,7 +289,7 @@
   .jet-trail {
     left: -70%;
     height: 14px;
-    background: linear-gradient(90deg, transparent, rgba(91, 140, 255, 0.35), rgba(255, 210, 122, 0.9));
+    background: linear-gradient(90deg, transparent, rgba(52, 180, 255, 0.35), rgba(255, 210, 122, 0.9));
     filter: blur(8px);
   }
 
@@ -312,7 +313,7 @@
   }
 
   .bet-control {
-    background: linear-gradient(180deg, var(--av-panel), #0c1421);
+    background: linear-gradient(180deg, var(--av-panel), #141516);
     border: 1px solid var(--av-line);
     border-radius: 14px;
     box-shadow: 0 12px 30px rgba(0, 0, 0, 0.3);
@@ -335,7 +336,7 @@
     gap: 4px;
     padding: 4px;
     border-radius: 9px;
-    background: #0a111d;
+    background: #101112;
   }
 
   .navigation-switcher button {
@@ -349,7 +350,7 @@
   .bet-spinner,
   .spinner,
   .snipper {
-    background: #0a111d;
+    background: #101112;
     border: 1px solid var(--av-line);
     border-radius: 9px;
   }
@@ -370,7 +371,7 @@
   }
 
   .bet-opt {
-    background: #111c2c;
+    background: #1b1c1d;
     border: 1px solid var(--av-line);
     border-radius: 8px;
     color: var(--av-text);
@@ -380,8 +381,8 @@
 
   .bet-opt:hover {
     transform: translateY(-1px);
-    border-color: rgba(47, 206, 122, 0.6);
-    background: rgba(47, 206, 122, 0.12);
+    border-color: rgba(40, 169, 9, 0.6);
+    background: rgba(40, 169, 9, 0.12);
   }
 
   .bet-opt.disabled {
@@ -406,12 +407,12 @@
   }
 
   .btn-bet {
-    background: linear-gradient(180deg, #ffb347, var(--av-orange)) !important;
+    background: linear-gradient(180deg, #e69308, var(--av-orange)) !important;
     color: #211304 !important;
   }
 
   .btn-danger {
-    background: linear-gradient(180deg, #39455a, #263043) !important;
+    background: linear-gradient(180deg, #1b1c1d, #141516) !important;
     color: var(--av-text) !important;
   }
 
@@ -433,7 +434,7 @@
   }
 
   .input-switch {
-    background: #2a3446;
+    background: #252528;
     border-radius: 999px;
   }
 
@@ -466,8 +467,8 @@
 
   .spribe-splash {
     background:
-      radial-gradient(circle at 50% 45%, rgba(47, 206, 122, 0.14), transparent 34%),
-      #060b13;
+      radial-gradient(circle at 50% 45%, rgba(40, 169, 9, 0.14), transparent 34%),
+      #0e0e0e;
   }
 
   .spribe-progress,
@@ -485,7 +486,7 @@
   }
 
   .recharge {
-    background: rgba(239, 74, 91, 0.88);
+    background: rgba(203, 1, 26, 0.88);
   }
 
   @media (max-width: 900px) {
@@ -518,19 +519,19 @@
 
   .avi-topbar {
     height: 44px !important;
-    background: #050a12 !important;
-    border-bottom: 1px solid #243049 !important;
+    background: #0e0e0e !important;
+    border-bottom: 1px solid #2a2b2e !important;
   }
 
   .avi-topbar button {
-    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
-    border: 0 !important;
+    background: #28a909 !important;
+    border: 1px solid #b2f2a3 !important;
     border-radius: 8px !important;
-    color: #06130b !important;
+    color: #ffffff !important;
   }
 
   .header-container.header-soft-dark {
-    background: linear-gradient(90deg, #0d1523, #111b2c 55%, #0d1523) !important;
+    background: linear-gradient(90deg, #0e0e0e, #1b1c1d 55%, #0e0e0e) !important;
   }
 
   .balance .amount,
@@ -538,17 +539,17 @@
   .bet,
   .score,
   .amount {
-    color: #f2f6ff !important;
+    color: #d2d2d2 !important;
   }
 
   .info-board,
   .bets-block,
   .bet-control,
   .modal-content {
-    background: linear-gradient(180deg, #101827, #0c1421) !important;
-    border: 1px solid #243049 !important;
+    background: linear-gradient(180deg, #101827, #141516) !important;
+    border: 1px solid #2a2b2e !important;
     border-radius: 12px !important;
-    color: #f2f6ff !important;
+    color: #d2d2d2 !important;
   }
 
   .bet-control .controls,
@@ -557,13 +558,13 @@
   .spinner,
   .snipper,
   .bet-opt {
-    background: #0a111d !important;
-    border-color: #243049 !important;
-    color: #f2f6ff !important;
+    background: #101112 !important;
+    border-color: #2a2b2e !important;
+    color: #d2d2d2 !important;
   }
 
   .navigation-switcher button {
-    color: #8c9bb4 !important;
+    color: #83878e !important;
     background: transparent !important;
   }
 
@@ -571,8 +572,8 @@
   .navigation-switcher .tab.click,
   .tab.click,
   .slider {
-    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
-    color: #06130b !important;
+    background: #28a909 !important;
+    color: #ffffff !important;
     border-radius: 7px !important;
     font-weight: 900 !important;
   }
@@ -580,14 +581,14 @@
   .bet-item,
   .history-i {
     background: rgba(255, 255, 255, 0.025) !important;
-    border-bottom: 1px solid rgba(36, 48, 73, 0.65) !important;
-    color: #f2f6ff !important;
+    border-bottom: 1px solid rgba(42, 43, 46, 0.65) !important;
+    color: #d2d2d2 !important;
   }
 
   .cash-out,
   .cashout-value,
   .multiplier-block .bubble {
-    color: #2fce7a !important;
+    color: #28a909 !important;
   }
 
   .stage-board,
@@ -595,24 +596,24 @@
   .stage-canvas,
   .crash-container {
     background:
-      radial-gradient(circle at 50% 35%, rgba(47, 206, 122, 0.1), transparent 38%),
-      radial-gradient(circle at 20% 90%, rgba(91, 140, 255, 0.08), transparent 36%),
-      linear-gradient(180deg, #0d1727 0%, #060b13 100%) !important;
-    border: 1px solid #243049 !important;
+      radial-gradient(circle at 50% 35%, rgba(40, 169, 9, 0.1), transparent 38%),
+      radial-gradient(circle at 20% 90%, rgba(52, 180, 255, 0.08), transparent 36%),
+      linear-gradient(180deg, #141516 0%, #0e0e0e 100%) !important;
+    border: 1px solid #2a2b2e !important;
     border-radius: 14px !important;
   }
 
   .crashtext {
     color: #fff !important;
-    text-shadow: 0 6px 26px rgba(47, 206, 122, 0.34) !important;
+    text-shadow: 0 6px 26px rgba(40, 169, 9, 0.34) !important;
   }
 
   .crashtext.red {
-    color: #ef4a5b !important;
+    color: #cb011a !important;
   }
 
   .flew-away {
-    background: linear-gradient(180deg, #ff5e6c, #d92f43) !important;
+    background: linear-gradient(180deg, #e84354, #a90016) !important;
     color: #fff !important;
     border-radius: 8px !important;
   }
@@ -631,54 +632,67 @@
   }
 
   .jet-trail {
-    background: linear-gradient(90deg, transparent, rgba(91, 140, 255, 0.35), rgba(255, 210, 122, 0.9)) !important;
+    background: linear-gradient(90deg, transparent, rgba(52, 180, 255, 0.35), rgba(255, 210, 122, 0.9)) !important;
   }
 
   .payout .item.blue,
   .bubble-multiplier.blue {
-    background: linear-gradient(180deg, #6f9cff, #416cdb) !important;
+    background: #34b4ff !important;
     color: #fff !important;
     border-radius: 999px !important;
   }
 
   .payout .item.purple,
   .bubble-multiplier.purple {
-    background: linear-gradient(180deg, #bb7dff, #8447e8) !important;
+    background: #913efa !important;
     color: #fff !important;
     border-radius: 999px !important;
   }
 
   .payout .item.big,
   .bubble-multiplier.big {
-    background: linear-gradient(180deg, #ffd66b, #ff9e2e) !important;
-    color: #211401 !important;
+    background: #c017b4 !important;
+    color: #ffffff !important;
     border-radius: 999px !important;
   }
 
   .btn-success {
-    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
-    color: #06130b !important;
+    background: #28a909 !important;
+    color: #ffffff !important;
+    border: 1px solid #b2f2a3 !important;
     border-radius: 10px !important;
   }
 
-  .btn-bet {
-    background: linear-gradient(180deg, #ffb347, #ff9f2e) !important;
-    color: #211304 !important;
+  .btn-bet,
+  .btn-waiting {
+    background: #d07206 !important;
+    color: #ffffff !important;
+    border: 1px solid #ffbd71 !important;
     border-radius: 10px !important;
   }
 
   .btn-danger {
-    background: linear-gradient(180deg, #39455a, #263043) !important;
-    color: #f2f6ff !important;
+    background: #cb011a !important;
+    color: #ffffff !important;
+    border: 1px solid #ff7171 !important;
+    border-radius: 10px !important;
+  }
+
+  .btn-primary,
+  .auto-play-btn,
+  .start-btn {
+    background: linear-gradient(180deg, #1d7aca, #145a98) !important;
+    color: #ffffff !important;
+    border: 1px solid #46c0f2 !important;
     border-radius: 10px !important;
   }
 
   .input-switch {
-    background: #2a3446 !important;
+    background: #252528 !important;
     border-radius: 999px !important;
   }
 
   .input-switch:not(.off) {
-    background: linear-gradient(90deg, #159c55, #2fce7a) !important;
+    background: linear-gradient(90deg, #218708, #28a909) !important;
   }
 }
