@@ -1,16 +1,16 @@
 const routes = {
-  "/api/payment-store": require("../../api/payment-store"),
-  "/api/nardopay-webhook": require("../../api/nardopay-webhook"),
-  "/api/rounds": require("../../api/rounds"),
-  "/api/time": require("../../api/time"),
-  "/api/invoice-status": require("../../api/invoice-status"),
-  "/api/create-invoice": require("../../api/create-invoice"),
-  "/api/ipn": require("../../api/ipn"),
-  "/api/footballMatches": require("../../api/footballMatches"),
-  "/api/patalink-config": require("../../api/patalink-config"),
-  "/api/patalink-status": require("../../api/patalink-status"),
-  "/api/patalink-payout": require("../../api/patalink-payout"),
-  "/api/patalink-payout-status": require("../../api/patalink-payout-status"),
+  "/api/payment-store": require("../../api/payment-store.js"),
+  "/api/nardopay-webhook": require("../../api/nardopay-webhook.js"),
+  "/api/rounds": require("../../api/rounds.js"),
+  "/api/time": require("../../api/time.js"),
+  "/api/invoice-status": require("../../api/invoice-status.js"),
+  "/api/create-invoice": require("../../api/create-invoice.js"),
+  "/api/ipn": require("../../api/ipn.js"),
+  "/api/footballMatches": require("../../api/footballMatches.js"),
+  "/api/patalink-config": require("../../api/patalink-config.js"),
+  "/api/patalink-status": require("../../api/patalink-status.js"),
+  "/api/patalink-payout": require("../../api/patalink-payout.js"),
+  "/api/patalink-payout-status": require("../../api/patalink-payout-status.js"),
 };
 
 function normalizeHeaders(headers = {}) {
@@ -68,7 +68,7 @@ function makeResponse() {
   return { res, responseHeaders };
 }
 
-exports.handler = async (event) => {
+const handler = async (event) => {
   const query = { ...(event.queryStringParameters || {}) };
   const forcedRoute = query.__route;
   delete query.__route;
@@ -84,8 +84,8 @@ exports.handler = async (event) => {
   }
   pathname = String(pathname || "/").replace(/\/+$/, "") || "/";
 
-  const handler = routes[pathname];
-  if (!handler) {
+  const apiHandler = routes[pathname];
+  if (!apiHandler) {
     return {
       statusCode: 404,
       headers: { "content-type": "application/json" },
@@ -104,7 +104,7 @@ exports.handler = async (event) => {
 
   const { res, responseHeaders } = makeResponse();
   try {
-    await handler(req, res);
+    await apiHandler(req, res);
     return {
       statusCode: res.statusCode || 200,
       headers: responseHeaders,
@@ -118,3 +118,5 @@ exports.handler = async (event) => {
     };
   }
 };
+
+module.exports = { handler };
