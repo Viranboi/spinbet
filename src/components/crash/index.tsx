@@ -56,7 +56,7 @@ export default function WebGLStarter() {
       const getCurrentTime = (e) => {
         const elapsedSec = (Date.now() - startTime) / 1000;
         const p = Math.max(0, Math.min(1, (elapsedSec * 1000) / flightMs));
-        const currentMult = Math.max(1, 1 + (crash - 1) * p);
+        const currentMult = Math.max(1, Math.pow(Math.max(1, crash), p));
         const ease = 1 - Math.pow(1 - p, 2);
         const x = -stageW * 0.18 + ease * stageW * 1.08;
         const y = stageH * 0.58 - ease * stageH * 0.42;
