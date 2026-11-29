@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
+import { MessageCircle } from "lucide-react";
 import { auth, db } from "../firebase";
 import { collection, getDocs, doc, updateDoc, getDoc, setDoc } from "firebase/firestore";
 import * as ordersApi from "../p2p/orders";
@@ -647,8 +648,8 @@ function SupportInbox() {
 
   return (
     <>
-      <h3 className="section-title">
-        💬 Support inbox {live && <span className="off-tag" style={{ color: "#0ecb81", borderColor: "rgba(14,203,129,.4)" }}>● live</span>}
+      <h3 className="section-title support-inbox-title">
+        <MessageCircle size={17} strokeWidth={2.2} /> Support inbox {live && <span className="off-tag">● live</span>}
       </h3>
       <div className="support-layout">
         <div className="thread-list">

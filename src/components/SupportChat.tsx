@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 /* eslint-disable react-hooks/exhaustive-deps */
+import { Headphones, MessageCircle, Send, ShieldCheck, X } from "lucide-react";
 import { useAuth } from "../auth/AuthContext";
 import { db } from "../firebase";
 import "./SupportChat.scss";
@@ -19,7 +20,7 @@ export function openSupportChat() {
   window.dispatchEvent(new CustomEvent(OPEN_SUPPORT_EVENT));
 }
 
-const QUICK = ["Deposit help 💳", "Withdraw status 🏦", "My bonus 🎁", "Account issue 👤"];
+const QUICK = ["Deposit help", "Withdraw status", "My bonus", "Account issue"];
 
 export default function SupportChat() {
   const { user } = useAuth();
@@ -110,7 +111,7 @@ export default function SupportChat() {
         aria-label="Chat with Support"
       >
         <span className="fab-ring" />
-        <span className="fab-emoji">💬</span>
+        <span className="fab-ico"><MessageCircle size={24} strokeWidth={2.4} /></span>
         <span className="fab-dot" />
         {unread > 0 && <span className="fab-badge">{unread > 99 ? "99+" : unread}</span>}
       </button>
@@ -118,23 +119,23 @@ export default function SupportChat() {
       {open && (
         <div className="support-panel">
           <div className="sp-head">
-            <span className="sp-avatar">🎧</span>
+            <span className="sp-avatar"><Headphones size={20} strokeWidth={2.2} /></span>
             <div className="sp-title">
-              <b>Support</b>
+              <b>Bet365 Support</b>
               <span className="sp-status">
                 <i className="pulse-dot" /> Online — replies in minutes
               </span>
             </div>
             <button className="sp-close" onClick={() => setOpen(false)} aria-label="Close chat">
-              ✕
+              <X size={17} strokeWidth={2.4} />
             </button>
           </div>
 
           <div className="sp-body" ref={bodyRef}>
-            <div className="sp-day">🔒 Private chat with bet365 Support</div>
+            <div className="sp-day"><ShieldCheck size={13} /> Private chat with bet365 Support</div>
             {messages.length === 0 ? (
               <div className="sp-empty">
-                <span className="sp-empty-ico">👋</span>
+                <span className="sp-empty-ico"><Headphones size={30} strokeWidth={1.8} /></span>
                 <p>
                   Hi <b>{user.displayName || "there"}</b>! How can we help?
                 </p>
@@ -180,7 +181,7 @@ export default function SupportChat() {
               onKeyDown={(e) => e.key === "Enter" && send()}
             />
             <button onClick={() => send()} disabled={!draft.trim() || sending} aria-label="Send">
-              ➤
+              <Send size={18} strokeWidth={2.2} />
             </button>
           </div>
         </div>
