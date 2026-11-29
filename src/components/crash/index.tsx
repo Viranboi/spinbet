@@ -62,7 +62,7 @@ export default function WebGLStarter() {
         const y = stageH * 0.58 - ease * stageH * 0.42;
         if (jetRef.current) {
           jetRef.current.style.opacity = "1";
-          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${-14 + ease * 10}deg) scale(${0.72 + ease * 0.36})`;
+          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${-18 + ease * 8}deg) scale(${0.74 + ease * 0.34})`;
         }
         if (trailRef.current) trailRef.current.style.opacity = String(0.25 + ease * 0.75);
 
@@ -129,24 +129,7 @@ export default function WebGLStarter() {
       <div className="canvas">
         <div ref={jetRef} className="jet-flight">
           <div ref={trailRef} className="jet-trail" />
-          <svg className="jet-svg" viewBox="0 0 240 100" aria-hidden="true">
-            <defs>
-              <linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1">
-                <stop offset="0" stopColor="#ff9a3c" />
-                <stop offset="0.45" stopColor="#ef2b2d" />
-                <stop offset="1" stopColor="#8b0b12" />
-              </linearGradient>
-              <linearGradient id="jetFlame" x1="0" y1="0" x2="1" y2="0">
-                <stop offset="0" stopColor="#ff7a18" stopOpacity="0" />
-                <stop offset="1" stopColor="#ffd27a" stopOpacity="0.9" />
-              </linearGradient>
-            </defs>
-            <path d="M232 50 L176 38 L146 10 L132 12 L148 40 L86 41 L54 21 L40 24 L60 47 L40 72 L54 75 L86 56 L148 57 L132 86 L146 88 L176 60 Z" fill="url(#jetBody)" />
-            <path d="M60 47 L148 50 L176 50 L148 44 Z" fill="#ffd1a1" opacity="0.34" />
-            <path d="M150 40 L194 50 L150 60 Z" fill="#52060b" opacity="0.72" />
-            <circle cx="176" cy="49" r="5" fill="#c9f4ff" opacity="0.88" />
-            <path d="M40 47 L2 37 L19 50 L2 63 Z" fill="url(#jetFlame)" />
-          </svg>
+          <div className="jet-sprite" aria-hidden="true" />
         </div>
         <div className={`crash-burst ${GameState === "GAMEEND" ? "show" : ""}`}>
           <span className="burst-ring" />

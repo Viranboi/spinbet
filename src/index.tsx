@@ -10,6 +10,7 @@ import './styles/mobile.scss';
 import './styles/spinbet-theme.scss';
 import './styles/responsive-fix.scss';
 import './styles/bet365-theme.scss';
+import './styles/aviator-crash-theme.scss';
 import { AuthProvider } from './auth/AuthContext';
 import { CurrencyProvider } from './currency';
 import Navbar from './components/layout/Navbar';
