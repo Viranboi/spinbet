@@ -2,7 +2,6 @@
 import React from "react";
 import "./crash.scss";
 import Context from "../../context";
-import { flightSecondsFor, multiplierAtElapsed } from "../../gameEngine";
 import { playCrashSound, playWaitingTick, startRoundMusic, fadeOutMusic } from "../../sounds";
 
 let currentFlag = 0;
@@ -51,13 +50,13 @@ export default function WebGLStarter() {
 
       const startTime = Date.now() - time;
       const crash = currentNum;
-      const flightMs = Math.max(200, flightSecondsFor(crash) * 1000);
+      const flightMs = 10000;
       const stageW = containerRef.current?.clientWidth || window.innerWidth;
       const stageH = containerRef.current?.clientHeight || window.innerHeight;
       const getCurrentTime = (e) => {
         const elapsedSec = (Date.now() - startTime) / 1000;
-        const currentMult = multiplierAtElapsed(crash, elapsedSec);
         const p = Math.max(0, Math.min(1, (elapsedSec * 1000) / flightMs));
+        const currentMult = Math.max(1, 1 + (crash - 1) * p);
         const ease = 1 - Math.pow(1 - p, 2);
         const x = -stageW * 0.18 + ease * stageW * 1.08;
         const y = stageH * 0.58 - ease * stageH * 0.42;

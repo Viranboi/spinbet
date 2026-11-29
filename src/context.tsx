@@ -1,7 +1,7 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from "react";
 import { toast } from "react-toastify";
-import { generateFakePlayers, generateWatcherCount, flightSecondsFor } from "./gameEngine";
+import { generateFakePlayers, generateWatcherCount } from "./gameEngine";
 import { fetchRoundState } from "./upcomingOdds";
 import {
   ensureWallet,
@@ -483,23 +483,31 @@ export const Provider = ({ children }: any) => {
     gameActiveRef.current = true;
     let cancelled = false;
 
-    let nextNonce: number | null = null;
+    const waitForRoundStart = async () => {
+      let st = await fetchRoundState();
+      const roundMs = st.roundMs || 19000;
+      const msIntoRound = st.msIntoPhase || 0;
+      if (msIntoRound > 1000) {
+        await delay(Math.max(0, roundMs - msIntoRound));
+        if (cancelled || !gameActiveRef.current) return null;
+        st = await fetchRoundState();
+      }
+      return st;
+    };
 
     const startRound = async () => {
-      while (gameActiveRef.current && !cancelled) {
-        const st = await fetchRoundState(nextNonce);
+      let st = await waitForRoundStart();
+      while (st && gameActiveRef.current && !cancelled) {
+        const round = st;
         if (cancelled || !gameActiveRef.current) break;
 
-        if (st.history && st.history.length) setHistory(st.history);
+        if (round.history && round.history.length) setHistory(round.history);
 
-        const nonce = Number.isFinite(st.nonce) ? Number(st.nonce) : st.roundIndex || 0;
-        nextNonce = nonce + 1;
-        const crashPoint = st.current;
-        // Variable-length rounds: BET pause → fly at uniform speed → END pause.
-        // The server is only the crash-point source; flight time is
-        // (crash-1)/0.5s so every round climbs at the same speed.
-        const BET_LOCAL_MS = st.betMs || 4000;
-        const END_LOCAL_MS = st.endMs || 4000;
+        const nonce = Number.isFinite(round.nonce) ? Number(round.nonce) : round.roundIndex || 0;
+        const crashPoint = round.current;
+        const BET_LOCAL_MS = round.betMs || 4000;
+        const PLAY_LOCAL_MS = round.playMs || 10000;
+        const END_LOCAL_MS = round.endMs || 5000;
         const roundId = `R${nonce}-${Date.now()}`;
 
         setCurrentRoundId(roundId);
@@ -536,11 +544,11 @@ export const Provider = ({ children }: any) => {
         // Record round for provably fair
         setRoundHistory((prev) => {
           const newRound: ProvablyFairRound = {
-            serverSeed: st.serverSeed || "unknown",
-            clientSeed: st.clientSeed || "unknown",
+            serverSeed: round.serverSeed || "unknown",
+            clientSeed: round.clientSeed || "unknown",
             nonce,
             crashPoint,
-            hash: st.hash || "",
+            hash: round.hash || "",
             timestamp: Date.now(),
             roundId,
           };
@@ -560,8 +568,7 @@ export const Provider = ({ children }: any) => {
         await delay(BET_LOCAL_MS);
         if (!gameActiveRef.current || cancelled) break;
 
-        // Spribe-like pacing: duration varies with crash point.
-        const flightMs = Math.max(0, flightSecondsFor(crashPoint) * 1000);
+        const flightMs = Math.max(0, PLAY_LOCAL_MS);
 
         setGameState({
           GameState: "PLAYING",
@@ -592,6 +599,13 @@ export const Provider = ({ children }: any) => {
 
         await delay(END_LOCAL_MS);
         if (!gameActiveRef.current || cancelled) break;
+        st = await fetchRoundState();
+        const nextMs = st.msIntoPhase || 0;
+        const nextRoundMs = st.roundMs || 19000;
+        if (nextMs >= nextRoundMs - 1000) {
+          await delay(Math.max(0, nextRoundMs - nextMs));
+          st = await fetchRoundState();
+        }
       }
     };
 
