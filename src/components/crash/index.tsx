@@ -18,6 +18,7 @@ export default function WebGLStarter() {
   const tickCounterRef = React.useRef(0);
   const lastCrashRef = React.useRef(false);
   const lastWaitingRef = React.useRef(0);
+  const roundStartRef = React.useRef<number | null>(null);
   const musicStartedRef = React.useRef(false);
   const basePlayers = React.useRef(4800);
   const [livePlayers, setLivePlayers] = React.useState(4800);
@@ -48,7 +49,10 @@ export default function WebGLStarter() {
         setLivePlayers(Math.min(5000, basePlayers.current));
       }
 
-      const startTime = Date.now() - time;
+      if (roundStartRef.current === null) {
+        roundStartRef.current = time > 0 ? Date.now() - time : Date.now();
+      }
+      const startTime = roundStartRef.current;
       const crash = currentNum;
       const flightMs = 10000;
       const stageW = containerRef.current?.clientWidth || window.innerWidth;
@@ -82,6 +86,7 @@ export default function WebGLStarter() {
         getCurrentTime(currentFlag);
       }, 50);
     } else if (GameState === "GAMEEND") {
+      roundStartRef.current = null;
       setFlag(5);
       if (jetRef.current) jetRef.current.style.opacity = "0";
       if (trailRef.current) trailRef.current.style.opacity = "0";
@@ -94,6 +99,7 @@ export default function WebGLStarter() {
         setTimeout(() => playCrashSound(), 100);
       }
     } else if (GameState === "BET") {
+      roundStartRef.current = null;
       setFlag(1);
       if (jetRef.current) jetRef.current.style.opacity = "0";
       if (trailRef.current) trailRef.current.style.opacity = "0";
