@@ -48,7 +48,17 @@ interface DepositRequest {
 }
 
 async function api(action: string, payload: Record<string, unknown> = {}) {
-  const token = await auth.currentUser?.getIdToken();
+  let token = "";
+  if (auth.currentUser) {
+    try {
+      token = await auth.currentUser.getIdToken(true);
+    } catch {
+      try { await auth.signOut(); } catch {}
+      const error = new Error("Your session expired. Please log in again.") as Error & { status?: number };
+      error.status = 401;
+      throw error;
+    }
+  }
   const response = await fetch("/api/payment-store", {
     method: "POST",
     headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` },
@@ -126,7 +136,10 @@ export default function MomoRequestPanel() {
           toast.success("Deposit request sent.");
         }
       } catch (error: any) {
-        if (error?.status && error.status >= 400 && error.status < 500 && error.status !== 401) {
+        if (error?.status === 401) {
+          try { localStorage.removeItem(OUTBOX_KEY); } catch {}
+          try { await auth.signOut(); } catch {}
+        } else if (error?.status && error.status >= 400 && error.status < 500) {
           try { localStorage.removeItem(OUTBOX_KEY); } catch {}
         }
       }
@@ -202,7 +215,11 @@ export default function MomoRequestPanel() {
       setNow(Date.now());
       toast.info("Deposit request sent. Watch the support panel for confirmation.");
     } catch (error: any) {
-      if (!error?.status || error.status >= 500 || error.status === 401) {
+      if (error?.status === 401) {
+        try { localStorage.removeItem(OUTBOX_KEY); } catch {}
+        try { await auth.signOut(); } catch {}
+        toast.error("Your session expired. Please log in again.");
+      } else if (!error?.status || error.status >= 500) {
         try { localStorage.setItem(OUTBOX_KEY, JSON.stringify({ amountRwf, phone: normalized, clientId })); } catch {}
         toast.warn("Saved on this device. It will retry automatically.");
       } else {
