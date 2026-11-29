@@ -277,13 +277,12 @@
     position: relative;
     display: block;
     width: 100%;
-    aspect-ratio: 800 / 350;
-    background-image: url("../assets/plane-anim.webp");
+    aspect-ratio: 180 / 100;
+    background-image: url("../assets/red-plane.png");
     background-repeat: no-repeat;
-    background-size: 2406px 1760px;
-    animation:
-      avPlaneFrames 0.72s steps(1, end) infinite,
-      avPlaneBob 1.4s ease-in-out infinite;
+    background-position: center;
+    background-size: contain;
+    animation: avPlaneBob 1.4s ease-in-out infinite;
   }
 
   .jet-trail {
@@ -505,26 +504,181 @@
   }
 }
 
-@keyframes avPlaneFrames {
-  0% { background-position: -1px -1px; }
-  6.66% { background-position: -803px -1057px; }
-  13.33% { background-position: -1px -1409px; }
-  20% { background-position: -803px -1409px; }
-  26.66% { background-position: -1605px -1px; }
-  33.33% { background-position: -1605px -353px; }
-  40% { background-position: -1605px -705px; }
-  46.66% { background-position: -1605px -1057px; }
-  53.33% { background-position: -1605px -1409px; }
-  60% { background-position: -803px -1px; }
-  66.66% { background-position: -1px -353px; }
-  73.33% { background-position: -803px -353px; }
-  80% { background-position: -1px -705px; }
-  86.66% { background-position: -803px -705px; }
-  93.33% { background-position: -1px -1057px; }
-  100% { background-position: -1px -1px; }
-}
-
 @keyframes avPlaneBob {
   0%, 100% { transform: translateY(2px) rotate(-1deg); }
   50% { transform: translateY(-3px) rotate(1deg); }
+}
+
+.aviator-page.aviator-page.aviator-page {
+  .main-container,
+  .game-container,
+  .game-play {
+    background: transparent !important;
+  }
+
+  .avi-topbar {
+    height: 44px !important;
+    background: #050a12 !important;
+    border-bottom: 1px solid #243049 !important;
+  }
+
+  .avi-topbar button {
+    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
+    border: 0 !important;
+    border-radius: 8px !important;
+    color: #06130b !important;
+  }
+
+  .header-container.header-soft-dark {
+    background: linear-gradient(90deg, #0d1523, #111b2c 55%, #0d1523) !important;
+  }
+
+  .balance .amount,
+  .username,
+  .bet,
+  .score,
+  .amount {
+    color: #f2f6ff !important;
+  }
+
+  .info-board,
+  .bets-block,
+  .bet-control,
+  .modal-content {
+    background: linear-gradient(180deg, #101827, #0c1421) !important;
+    border: 1px solid #243049 !important;
+    border-radius: 12px !important;
+    color: #f2f6ff !important;
+  }
+
+  .bet-control .controls,
+  .navigation-switcher,
+  .bet-spinner,
+  .spinner,
+  .snipper,
+  .bet-opt {
+    background: #0a111d !important;
+    border-color: #243049 !important;
+    color: #f2f6ff !important;
+  }
+
+  .navigation-switcher button {
+    color: #8c9bb4 !important;
+    background: transparent !important;
+  }
+
+  .navigation-switcher button.active,
+  .navigation-switcher .tab.click,
+  .tab.click,
+  .slider {
+    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
+    color: #06130b !important;
+    border-radius: 7px !important;
+    font-weight: 900 !important;
+  }
+
+  .bet-item,
+  .history-i {
+    background: rgba(255, 255, 255, 0.025) !important;
+    border-bottom: 1px solid rgba(36, 48, 73, 0.65) !important;
+    color: #f2f6ff !important;
+  }
+
+  .cash-out,
+  .cashout-value,
+  .multiplier-block .bubble {
+    color: #2fce7a !important;
+  }
+
+  .stage-board,
+  .play-board-wrapper,
+  .stage-canvas,
+  .crash-container {
+    background:
+      radial-gradient(circle at 50% 35%, rgba(47, 206, 122, 0.1), transparent 38%),
+      radial-gradient(circle at 20% 90%, rgba(91, 140, 255, 0.08), transparent 36%),
+      linear-gradient(180deg, #0d1727 0%, #060b13 100%) !important;
+    border: 1px solid #243049 !important;
+    border-radius: 14px !important;
+  }
+
+  .crashtext {
+    color: #fff !important;
+    text-shadow: 0 6px 26px rgba(47, 206, 122, 0.34) !important;
+  }
+
+  .crashtext.red {
+    color: #ef4a5b !important;
+  }
+
+  .flew-away {
+    background: linear-gradient(180deg, #ff5e6c, #d92f43) !important;
+    color: #fff !important;
+    border-radius: 8px !important;
+  }
+
+  .jet-flight {
+    width: clamp(150px, 23vw, 260px) !important;
+  }
+
+  .jet-sprite {
+    aspect-ratio: 180 / 100 !important;
+    background-image: url("../assets/red-plane.png") !important;
+    background-repeat: no-repeat !important;
+    background-position: center !important;
+    background-size: contain !important;
+    animation: avPlaneBob 1.4s ease-in-out infinite !important;
+  }
+
+  .jet-trail {
+    background: linear-gradient(90deg, transparent, rgba(91, 140, 255, 0.35), rgba(255, 210, 122, 0.9)) !important;
+  }
+
+  .payout .item.blue,
+  .bubble-multiplier.blue {
+    background: linear-gradient(180deg, #6f9cff, #416cdb) !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+  }
+
+  .payout .item.purple,
+  .bubble-multiplier.purple {
+    background: linear-gradient(180deg, #bb7dff, #8447e8) !important;
+    color: #fff !important;
+    border-radius: 999px !important;
+  }
+
+  .payout .item.big,
+  .bubble-multiplier.big {
+    background: linear-gradient(180deg, #ffd66b, #ff9e2e) !important;
+    color: #211401 !important;
+    border-radius: 999px !important;
+  }
+
+  .btn-success {
+    background: linear-gradient(180deg, #2fce7a, #159c55) !important;
+    color: #06130b !important;
+    border-radius: 10px !important;
+  }
+
+  .btn-bet {
+    background: linear-gradient(180deg, #ffb347, #ff9f2e) !important;
+    color: #211304 !important;
+    border-radius: 10px !important;
+  }
+
+  .btn-danger {
+    background: linear-gradient(180deg, #39455a, #263043) !important;
+    color: #f2f6ff !important;
+    border-radius: 10px !important;
+  }
+
+  .input-switch {
+    background: #2a3446 !important;
+    border-radius: 999px !important;
+  }
+
+  .input-switch:not(.off) {
+    background: linear-gradient(90deg, #159c55, #2fce7a) !important;
+  }
 }
