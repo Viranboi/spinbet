@@ -2,7 +2,7 @@
 import React from "react";
 import "./crash.scss";
 import Context from "../../context";
-import { multiplierAtElapsed } from "../../gameEngine";
+import { flightSecondsFor, multiplierAtElapsed } from "../../gameEngine";
 import { playCrashSound, playWaitingTick, startRoundMusic, fadeOutMusic } from "../../sounds";
 
 let currentFlag = 0;
@@ -14,6 +14,8 @@ export default function WebGLStarter() {
   const [waiting, setWaiting] = React.useState(0);
   const [flag, setFlag] = React.useState(1);
   const containerRef = React.useRef<HTMLDivElement>(null);
+  const jetRef = React.useRef<HTMLDivElement>(null);
+  const trailRef = React.useRef<HTMLDivElement>(null);
   const tickCounterRef = React.useRef(0);
   const lastCrashRef = React.useRef(false);
   const lastWaitingRef = React.useRef(0);
@@ -49,9 +51,21 @@ export default function WebGLStarter() {
 
       const startTime = Date.now() - time;
       const crash = currentNum;
+      const flightMs = Math.max(200, flightSecondsFor(crash) * 1000);
+      const stageW = containerRef.current?.clientWidth || window.innerWidth;
+      const stageH = containerRef.current?.clientHeight || window.innerHeight;
       const getCurrentTime = (e) => {
         const elapsedSec = (Date.now() - startTime) / 1000;
         const currentMult = multiplierAtElapsed(crash, elapsedSec);
+        const p = Math.max(0, Math.min(1, (elapsedSec * 1000) / flightMs));
+        const ease = 1 - Math.pow(1 - p, 2);
+        const x = -stageW * 0.18 + ease * stageW * 1.08;
+        const y = stageH * 0.58 - ease * stageH * 0.42;
+        if (jetRef.current) {
+          jetRef.current.style.opacity = "1";
+          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${-14 + ease * 10}deg) scale(${0.72 + ease * 0.36})`;
+        }
+        if (trailRef.current) trailRef.current.style.opacity = String(0.25 + ease * 0.75);
 
         const drop = Math.floor((currentMult - 1) * 800);
         setLivePlayers(Math.min(5000, Math.max(800, basePlayers.current - drop)));
@@ -70,6 +84,8 @@ export default function WebGLStarter() {
       }, 50);
     } else if (GameState === "GAMEEND") {
       setFlag(5);
+      if (jetRef.current) jetRef.current.style.opacity = "0";
+      if (trailRef.current) trailRef.current.style.opacity = "0";
       setCurrentTarget(currentNum);
       setTarget(currentNum);
       musicStartedRef.current = false;
@@ -80,6 +96,8 @@ export default function WebGLStarter() {
       }
     } else if (GameState === "BET") {
       setFlag(1);
+      if (jetRef.current) jetRef.current.style.opacity = "0";
+      if (trailRef.current) trailRef.current.style.opacity = "0";
       let startWaiting = Date.now() - time;
       setTarget(1);
       setCurrentTarget(1);
@@ -110,7 +128,31 @@ export default function WebGLStarter() {
   return (
     <div className="crash-container" ref={containerRef}>
       <div className="canvas">
-        {null}
+        <div ref={jetRef} className="jet-flight">
+          <div ref={trailRef} className="jet-trail" />
+          <svg className="jet-svg" viewBox="0 0 240 100" aria-hidden="true">
+            <defs>
+              <linearGradient id="jetBody" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stopColor="#ff9a3c" />
+                <stop offset="0.45" stopColor="#ef2b2d" />
+                <stop offset="1" stopColor="#8b0b12" />
+              </linearGradient>
+              <linearGradient id="jetFlame" x1="0" y1="0" x2="1" y2="0">
+                <stop offset="0" stopColor="#ff7a18" stopOpacity="0" />
+                <stop offset="1" stopColor="#ffd27a" stopOpacity="0.9" />
+              </linearGradient>
+            </defs>
+            <path d="M232 50 L176 38 L146 10 L132 12 L148 40 L86 41 L54 21 L40 24 L60 47 L40 72 L54 75 L86 56 L148 57 L132 86 L146 88 L176 60 Z" fill="url(#jetBody)" />
+            <path d="M60 47 L148 50 L176 50 L148 44 Z" fill="#ffd1a1" opacity="0.34" />
+            <path d="M150 40 L194 50 L150 60 Z" fill="#52060b" opacity="0.72" />
+            <circle cx="176" cy="49" r="5" fill="#c9f4ff" opacity="0.88" />
+            <path d="M40 47 L2 37 L19 50 L2 63 Z" fill="url(#jetFlame)" />
+          </svg>
+        </div>
+        <div className={`crash-burst ${GameState === "GAMEEND" ? "show" : ""}`}>
+          <span className="burst-ring" />
+          <span className="burst-core" />
+        </div>
       </div>
       <div className="crash-live-strip">
         <div className="crash-live-avatars">

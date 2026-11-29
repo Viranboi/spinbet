@@ -7,6 +7,22 @@ import { ensureRemoteLoop, mirrorProfile } from "./remote";
 import * as notifs from "./notifications";
 import { fetchMyRestriction, isBlocked, subscribeRestrictions } from "./restrictions";
 
+export function startVisiblePolling(run: () => void | Promise<void>, intervalMs: number) {
+  const tick = () => {
+    if (document.visibilityState === "visible") void run();
+  };
+  const onVisible = () => {
+    if (document.visibilityState === "visible") void run();
+  };
+  void run();
+  const timer = window.setInterval(tick, intervalMs);
+  document.addEventListener("visibilitychange", onVisible);
+  return () => {
+    window.clearInterval(timer);
+    document.removeEventListener("visibilitychange", onVisible);
+  };
+}
+
 export function useWallet() {
   const { user } = useAuth();
   const [balance, setBalance] = useState(0);

@@ -1,15 +1,15 @@
 import React, { useMemo, useState } from "react";
 import { toast } from "react-toastify";
 import { useAuth } from "../auth/AuthContext";
-import { useWallet } from "../p2p/hooks";
-import { credit, debit } from "../p2p/wallet";
-import { doc, setDoc } from "firebase/firestore";
-import { db } from "../firebase";
+import { startVisiblePolling, useWallet } from "../p2p/hooks";
+import { debit } from "../p2p/wallet";
+import { auth } from "../firebase";
 import { useCurrency } from "../currency";
 import "./DepositPage.scss";
 import "./WithdrawPage.scss";
 
-export const MIN_WITHDRAW = 150;
+export const MIN_WITHDRAW = 100;
+const WITHDRAW_PRESETS_USD = [100, 200, 500, 1000];
 
 interface WdReq {
   id: string;
@@ -17,6 +17,7 @@ interface WdReq {
   phone: string;
   ts: number;
   status: string;
+  reason?: string;
 }
 
 const WD_KEY = "letsbet_p2p_v1_withdrawals";
@@ -40,7 +41,7 @@ function loadReqs(uid: string): WdReq[] {
 function saveReq(uid: string, req: WdReq) {
   try {
     const all = JSON.parse(localStorage.getItem(WD_KEY) || "{}");
-    all[uid] = [req, ...(all[uid] || [])].slice(0, 50);
+    all[uid] = [req, ...(all[uid] || []).filter((r: WdReq) => r.id !== req.id)].slice(0, 50);
     localStorage.setItem(WD_KEY, JSON.stringify(all));
   } catch {}
 }
@@ -49,7 +50,7 @@ export default function WithdrawPage() {
   const { user } = useAuth();
   const { balance, ledger } = useWallet();
   const { currency, disp, usd, fmt, symbol } = useCurrency();
-  const [amount, setAmount] = useState<string>("150");
+  const [amount, setAmount] = useState<string>(() => String(disp(MIN_WITHDRAW)));
   const [phone, setPhone] = useState("");
   const [busy, setBusy] = useState(false);
   const [reqs, setReqs] = useState<WdReq[]>(() => (user ? loadReqs(user.uid) : []));
@@ -57,6 +58,31 @@ export default function WithdrawPage() {
   const numAmount = Number(amount);
   const amtUsd = usd(numAmount);
   const withdrawals = useMemo(() => ledger.filter((e) => e.type === "withdraw").slice(0, 20), [ledger]);
+
+  const syncStatus = React.useCallback(async () => {
+    if (!user) return;
+    try {
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch("/api/payment-store", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` },
+        body: JSON.stringify({ action: "withdrawGet" }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || !result.item) return;
+      const item = result.item;
+      const req: WdReq = {
+        id: String(item.id || user.uid),
+        amount: Number(item.amount || 0),
+        phone: String(item.phone || ""),
+        ts: Number(item.createdAt || item.ts || Date.now()),
+        status: String(item.status || "pending"),
+        reason: item.reason ? String(item.reason) : undefined,
+      };
+      saveReq(user.uid, req);
+      setReqs(loadReqs(user.uid));
+    } catch {}
+  }, [user]);
 
   React.useEffect(() => {
     if (user) {
@@ -68,9 +94,11 @@ export default function WithdrawPage() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [user]);
 
+  React.useEffect(() => startVisiblePolling(() => void syncStatus(), 15000), [syncStatus]);
+
   // Amounts are typed in the display currency; reset the default when it changes.
   React.useEffect(() => {
-    setAmount(String(disp(150)));
+    setAmount(String(disp(MIN_WITHDRAW)));
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [currency]);
 
@@ -84,38 +112,21 @@ export default function WithdrawPage() {
     if (amtUsd > balance) return toast.error("Amount exceeds your balance");
     setBusy(true);
     try {
-      await new Promise((r) => setTimeout(r, 800));
-      const id = `wd-${Date.now()}`;
+      const token = await auth.currentUser?.getIdToken();
+      const response = await fetch("/api/payment-store", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` },
+        body: JSON.stringify({ action: "withdrawCreate", amountUsd: amtUsd, phone: ph }),
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok) throw new Error(result.error || "Could not submit withdrawal");
+      const id = String(result.item?.id || `wd-${Date.now()}`);
       debit(user.uid, amtUsd, "withdraw", id, `Withdraw ${fmt(amtUsd)} — Phone: ${ph}`);
-      try {
-        // Must reach Firestore — otherwise the admin will never see this request.
-        await setDoc(
-          doc(db, "withdrawals", id),
-          {
-            id,
-            uid: user.uid,
-            userId: user.uid,
-            userName: user.displayName || "",
-            email: user.email || "",
-            phone: ph,
-            amount: amtUsd,
-            ts: Date.now(),
-            status: "pending",
-          },
-          { merge: true }
-        );
-      } catch (fireErr: any) {
-        // Restore the balance so a failed submit never costs money.
-        credit(user.uid, amtUsd, "adjustment", `wd-rev-${id}`, `Withdrawal submit failed — refunded`);
-        throw new Error(
-          "Couldn't reach the server — your balance was restored. Please try again."
-        );
-      }
       const req: WdReq = { id, amount: amtUsd, phone: ph, ts: Date.now(), status: "pending" };
       saveReq(user.uid, req);
       setReqs(loadReqs(user.uid));
       toast.success(`Withdraw of ${fmt(amtUsd)} submitted! MTN ${ph} under review.`);
-      setAmount(String(disp(150)));
+      setAmount(String(disp(MIN_WITHDRAW)));
       setPhone(user.phone || "");
     } catch (e: any) {
       toast.error(e?.message || "Withdraw failed");
@@ -164,7 +175,7 @@ export default function WithdrawPage() {
             <div className="wd-blocked">
               <span className="wd-lock">🔒</span>
               <h3>Minimum {fmt(MIN_WITHDRAW)} Required</h3>
-              <p>You need at least <b>{fmt(MIN_WITHDRAW)}</b> to withdraw — you currently hold <b>{fmt(Math.floor(balance))}</b>. Keep playing Aviator or Mines (min {fmt(10)}) to grow your balance.</p>
+              <p>You need at least <b>{fmt(MIN_WITHDRAW)}</b> to withdraw — you currently hold <b>{fmt(balance)}</b>. Keep playing Aviator or Mines (min {fmt(usd(1000))}) to grow your balance.</p>
             </div>
           ) : (
             <>
@@ -177,8 +188,8 @@ export default function WithdrawPage() {
                     <input type="number" min={disp(MIN_WITHDRAW)} value={amount} onChange={(e) => setAmount(e.target.value)} />
                   </div>
                   <div className="cd-presets" style={{ marginTop: 10 }}>
-                    {[150, 300, 500, 1000].map((p) => (
-                      <button key={p} className={`cd-chip ${Math.abs(amtUsd - p) < 1 ? "on" : ""}`} onClick={() => setAmount(String(disp(p)))}>{fmt(p)}</button>
+                    {WITHDRAW_PRESETS_USD.map((presetUsd) => (
+                      <button key={presetUsd} className={`cd-chip ${Math.abs(amtUsd - presetUsd) < 1 ? "on" : ""}`} onClick={() => setAmount(String(disp(presetUsd)))}>{fmt(presetUsd)}</button>
                     ))}
                   </div>
                 </div>
@@ -210,7 +221,7 @@ export default function WithdrawPage() {
               {reqs.map((r) => (
                 <div key={r.id} className="wd-row">
                   <span>{fmt(r.amount)} → {r.phone}</span>
-                  <span className="wd-status">{r.status}</span>
+                  <span className="wd-status">{r.status}{r.reason ? ` — ${r.reason}` : ""}</span>
                 </div>
               ))}
             </div>

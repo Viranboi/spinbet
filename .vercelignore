@@ -6,3 +6,5 @@ new-browser
 external-games
 .env
 .env.*
+api/patalink-config.js
+api/patalink-status.js

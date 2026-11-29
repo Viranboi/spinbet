@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useContext, useCallback } from "react";
+import React, { useState, useEffect, useContext, useCallback, useMemo } from "react";
 import { toast } from "react-toastify";
 import { useNavigate } from "react-router-dom";
 import Context, { Provider } from "../context";
@@ -7,8 +7,25 @@ import { playGemSound, playMineExplodeSound, playCashoutSoundMines } from "../so
 import { useBlocked } from "../p2p/hooks";
 import { openSupportChat } from "../components/SupportChat";
 import { useCurrency } from "../currency";
+import { db } from "../firebase";
+import { doc, setDoc } from "firebase/firestore";
 
 const GRID = 25;
+const MIRROR_ID_KEY = "liveMinesMirrorId";
+
+function getMirrorId() {
+  try {
+    const saved = localStorage.getItem(MIRROR_ID_KEY);
+    if (saved) return saved;
+    const id = typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+      ? crypto.randomUUID()
+      : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    localStorage.setItem(MIRROR_ID_KEY, id);
+    return id;
+  } catch {
+    return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+}
 
 function placeMines(count: number) {
   const positions = new Set<number>();
@@ -44,6 +61,7 @@ function MinesGame() {
     update({ userInfo: { ...state.userInfo, balance: newBal } });
   }, [balance, state.userInfo, update]);
   const navigate = useNavigate();
+  const mirrorId = useMemo(getMirrorId, []);
   const [loadStage, setLoadStage] = useState<1 | 2 | 0>(1);
 
   // Bets are stored in USD internally but configured/displayed in RWF.
@@ -91,23 +109,25 @@ function MinesGame() {
     return () => { clearTimeout(t1); clearTimeout(t2); };
   }, []);
 
-  // Broadcast the live round so the secret mirror tab shows the same bombs.
   useEffect(() => {
+    const round = {
+      mines: mineSet ? Array.from(mineSet) : [],
+      mineCount,
+      revealed,
+      status: phase,
+      ts: Date.now(),
+      mirrorId,
+    };
     try {
-      localStorage.setItem("liveMinesRound", JSON.stringify({
-        mines: mineSet ? Array.from(mineSet) : [],
-        mineCount,
-        revealed,
-        status: phase,
-        ts: Date.now(),
-      }));
+      localStorage.setItem("liveMinesRound", JSON.stringify(round));
     } catch {}
-  }, [mineSet, mineCount, revealed, phase]);
+    setDoc(doc(db, "minesLiveRounds", mirrorId), round, { merge: true }).catch(() => {});
+    setDoc(doc(db, "settings", "liveMinesRound"), round, { merge: true }).catch(() => {});
+  }, [mineSet, mineCount, revealed, phase, mirrorId]);
 
    function startGame() {
-     if (balance < 10) { toast.error(`You need at least ${fmt(10)} to play Mines`); return; }
-     if (bet < minBet) { toast.error(`Minimum bet on Mines is ${fmt(minBet)}`); return; }
-     if (bet > balance) { toast.error("Your balance is not enough"); return; }
+      if (bet < minBet) { toast.error(`Minimum bet on Mines is ${fmt(minBet)}`); return; }
+      if (bet > balance) { toast.error("Your balance is not enough"); return; }
      setBalance((b) => b - bet);
      setMineSet(placeMines(mineCount));
      setRevealed([]);

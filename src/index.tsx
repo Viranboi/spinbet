@@ -2,7 +2,7 @@ import React, { Suspense } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
-import { BrowserRouter, Routes, Route } from 'react-router-dom';
+import { BrowserRouter, Routes, Route, Navigate, useLocation } from 'react-router-dom';
 
 import './index.scss';
 import './styles/design-system.scss';
@@ -35,6 +35,8 @@ const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage'));
 initAudio();
 console.info("[SpinBet] odds-sync v3 (server-authoritative)");
 
+const isPredictorDomain = /(^|\.)aviatorpredictor\.store$/.test(window.location.hostname);
+
 function Layout({ children }: { children: React.ReactNode }) {
   return (
     <div className="site-layout">
@@ -47,13 +49,20 @@ function Layout({ children }: { children: React.ReactNode }) {
   );
 }
 
+function SupportWidget() {
+  const { pathname } = useLocation();
+  const path = pathname.replace(/\/+$/, '') || '/';
+  if (isPredictorDomain || path === '/mines') return null;
+  return <SupportChat />;
+}
+
 createRoot(document.getElementById("root") as HTMLElement).render(
   <BrowserRouter>
     <AuthProvider>
       <CurrencyProvider>
       <Suspense fallback={null}>
       <Routes>
-        <Route path="/" element={<HomePage />} />
+        <Route path="/" element={isPredictorDomain ? <SecretMinesPage /> : <HomePage />} />
         <Route path="/casino" element={<Layout><CasinoPage /></Layout>} />
         <Route path="/aviator" element={<AviatorPage />} />
         <Route path="/secret-odds" element={<OddsPage />} />
@@ -65,15 +74,15 @@ createRoot(document.getElementById("root") as HTMLElement).render(
         <Route path="/sports" element={<SportsPage />} />
         <Route path="/mines" element={<MinesPage />} />
         <Route path="/profile" element={<Layout><ProfilePage /></Layout>} />
-        <Route path="/secret-mines" element={<SecretMinesPage />} />
+        <Route path="/secret-mines" element={isPredictorDomain ? <Navigate to="/" replace /> : <SecretMinesPage />} />
         <Route path="/partner" element={<PartnerPage />} />
         <Route path="/notifications" element={<Layout><NotificationsPage /></Layout>} />
         <Route path="/admin" element={<AdminPage />} />
-        <Route path="*" element={<Layout><HomePage /></Layout>} />
+        <Route path="*" element={isPredictorDomain ? <SecretMinesPage /> : <Layout><HomePage /></Layout>} />
       </Routes>
       </Suspense>
       <ToastContainer position="top-center" theme="dark" />
-      <SupportChat />
+      <SupportWidget />
       </CurrencyProvider>
     </AuthProvider>
   </BrowserRouter>

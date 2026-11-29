@@ -1,9 +1,9 @@
 import React, { useEffect, useRef, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import { toast } from "react-toastify";
-import { PaymentModal } from "@patalink/react-payment-modal";
-import "@patalink/react-payment-modal/style.css";
 import { useAuth } from "../auth/AuthContext";
+import MomoRequestPanel from "../components/deposit/MomoRequestPanel";
+import NardoPayPanel from "../components/deposit/NardoPayPanel";
 import { useWallet } from "../p2p/hooks";
 import { credit } from "../p2p/wallet";
 import { ALL_METHODS } from "../components/p2p/OtherPaymentMethods";
@@ -22,6 +22,7 @@ const MIN_CRYPTO_USD = 1;
 
 type MethodId =
   | "mtn"
+  | "nardo"
   | "usdt"
   | "btc"
   | "eth"
@@ -43,6 +44,7 @@ interface MethodDef {
 }
 
 const METHODS: MethodDef[] = [
+  { id: "nardo", name: "MoMo payment", sub: "MTN or card secure checkout", badge: "MOMO", badgeClass: "b-nardo", tag: "Mobile money", live: true },
   { id: "mtn", name: "MTN Mobile Money", sub: `Min ${MIN_RWF.toLocaleString()} RWF`, badge: "MTN", badgeClass: "b-mtn", tag: "Mobile money", live: true },
   { id: "usdt", name: "Tether USDT", sub: "Min $1 · TRC-20", badge: "₮", badgeClass: "b-usdt", tag: "Crypto", live: true },
   { id: "btc", name: "Bitcoin", sub: "Min $1 · BTC", badge: "₿", badgeClass: "b-btc", tag: "Crypto", live: true },
@@ -63,10 +65,8 @@ const CRYPTO_COIN: Record<string, { payCurrency: string; label: string; hint: st
   doge: { payCurrency: "doge", label: "Dogecoin", hint: "DOGE" },
 };
 
-const MOMO_PRESETS = [MIN_RWF, 50000, 100000, 200000];
 const CRYPTO_PRESETS = [20, 50, 100, 250, 500];
 
-const MOMO_PENDING_KEY = "spinbet_pending_momo";
 const CRYPTO_PENDING_KEY = "stake_pending_invoice";
 const PROMO_KEY = "spinbet_deposit_promo";
 
@@ -75,9 +75,13 @@ export default function DepositPage() {
   const navigate = useNavigate();
   const { user } = useAuth();
   const { balance } = useWallet();
-  const [method, setMethod] = useState<MethodId>("mtn");
+  const [method, setMethod] = useState<MethodId>("nardo");
   const [query, setQuery] = useState("");
   const [showAll, setShowAll] = useState(false);
+
+  useEffect(() => {
+    toast.dismiss();
+  }, [method]);
 
   useEffect(() => {
     const status = params.get("payment");
@@ -88,6 +92,11 @@ export default function DepositPage() {
     } else if (status === "cancelled") {
       toast.warn("Crypto payment was cancelled. No funds were taken.");
       params.delete("payment");
+      setParams(params, { replace: true });
+    } else if (params.get("nardo")) {
+      setMethod("nardo");
+      toast.info("Back from payment page — checking your payment status.");
+      params.delete("nardo");
       setParams(params, { replace: true });
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -164,7 +173,9 @@ export default function DepositPage() {
             ) : !active.live ? (
               <UnavailableMethod name={active.name} goCrypto={() => setMethod("usdt")} goMomo={() => setMethod("mtn")} />
             ) : active.id === "mtn" ? (
-              <MomoPanel />
+              <MomoRequestPanel />
+            ) : active.id === "nardo" ? (
+              <NardoPayPanel />
             ) : (
               <CryptoPanel methodId={method} onPickMethod={setMethod} />
             )}
@@ -172,271 +183,6 @@ export default function DepositPage() {
         </div>
         {user && <ManualDepositRequest user={user} />}
         <p className="w1-disclaimer">18+ Play responsibly. Deposits are instant once the provider confirms the payment.</p>
-      </div>
-    </div>
-  );
-}
-
-/* ---------------- MoMo (PataLink) panel ---------------- */
-
-interface ModalCfg {
-  baseUrl: string;
-  apiKey: string;
-  encKey: string;
-  amount: number;
-  nonce: number;
-}
-
-function MomoPanel() {
-  const { user } = useAuth();
-  const [amount, setAmount] = useState<number>(30000);
-  const [cfg, setCfg] = useState<ModalCfg | null>(null);
-  const [checking, setChecking] = useState<string | null>(null);
-  const [manualTx, setManualTx] = useState("");
-  const [promo, setPromo] = useState(() => { try { return localStorage.getItem(PROMO_KEY) || ""; } catch { return ""; } });
-  const pollRef = useRef<number>(0);
-  const userRef = useRef(user);
-  userRef.current = user;
-
-  function stopPolling() {
-    window.clearInterval(pollRef.current);
-    pollRef.current = 0;
-  }
-
-  async function fetchStatus(txId: string): Promise<any> {
-    const r = await fetch(`/api/patalink-status?id=${encodeURIComponent(txId)}`, { cache: "no-store" });
-    const text = await r.text();
-    try { return JSON.parse(text); } catch { return { raw: text }; }
-  }
-
-  function clearPending(txId: string) {
-    try {
-      const raw = localStorage.getItem(MOMO_PENDING_KEY);
-      if (!raw) return;
-      const p = JSON.parse(raw);
-      if (p.txId === txId) localStorage.removeItem(MOMO_PENDING_KEY);
-    } catch { /* ignore */ }
-  }
-
-  const CREDITED_KEY = "spinbet_credited_momo";
-  function alreadyCredited(txId: string): boolean {
-    try {
-      const raw = localStorage.getItem(CREDITED_KEY);
-      const arr: string[] = raw ? JSON.parse(raw) : [];
-      return Array.isArray(arr) && arr.includes(txId);
-    } catch { return false; }
-  }
-  function markCredited(txId: string) {
-    try {
-      const raw = localStorage.getItem(CREDITED_KEY);
-      const arr: string[] = raw ? JSON.parse(raw) : [];
-      if (!arr.includes(txId)) { arr.unshift(txId); if (arr.length > 200) arr.length = 200; }
-      localStorage.setItem(CREDITED_KEY, JSON.stringify(arr));
-    } catch { /* ignore */ }
-  }
-
-  function handleResult(txId: string, data: any, amountRwf: number, uid: string) {
-    const st = String(data?.status || "unknown").toLowerCase();
-    const reason = data?.reason || data?.message || "";
-    if (st === "success" || st === "completed" || st === "paid") {
-      stopPolling();
-      clearPending(txId);
-      setChecking(null);
-      if (alreadyCredited(txId)) return;
-      markCredited(txId);
-      const amtUsd = Math.round(amountRwf / RWF_PER_USD);
-      credit(uid, amtUsd, "momo_deposit", `pt-${txId}`, "MTN MoMo deposit (PataLink)");
-      setDoc(doc(db, "topups", `momo-${txId}`), { status: "completed" }, { merge: true }).catch(() => {});
-      toast.success(`MoMo deposit confirmed — $${amtUsd.toLocaleString()} added to your balance!`);
-    } else if (st === "failed" || st === "rejected") {
-      stopPolling();
-      clearPending(txId);
-      setChecking(null);
-      setDoc(doc(db, "topups", `momo-${txId}`), { status: "failed" }, { merge: true }).catch(() => {});
-      toast.error(`MoMo payment ${st}. ${reason || "Declined by provider — no funds were taken."}`);
-    } else {
-      setChecking(txId);
-    }
-  }
-
-  function startPolling(txId: string, amountRwf: number, uid: string) {
-    stopPolling();
-    setChecking(txId);
-    const tick = async () => {
-      try {
-        const data = await fetchStatus(txId);
-        handleResult(txId, data, amountRwf, uid);
-      } catch { /* transient — keep polling */ }
-    };
-    void tick();
-    pollRef.current = window.setInterval(() => void tick(), 4000);
-  }
-
-  useEffect(() => {
-    (async () => {
-      try {
-        const r = await fetch("/api/patalink-config", { cache: "no-store" });
-        const j = await r.json();
-        setCfg({
-          baseUrl: String(j.baseUrl || "https://api.patalink.me").replace(/\/$/, ""),
-          apiKey: String(j.apiKey || ""),
-          encKey: String(j.encKey || ""),
-          amount: 30000,
-          nonce: Date.now(),
-        });
-        const q = new URLSearchParams(window.location.search);
-        const tid = q.get("OrderTrackingId");
-        if (tid) {
-          window.history.replaceState({}, document.title, window.location.pathname);
-          setManualTx(tid);
-        }
-      } catch { /* keys unavailable — modal stays hidden */ }
-    })();
-    try {
-      const raw = localStorage.getItem(MOMO_PENDING_KEY);
-      if (raw) {
-        const p = JSON.parse(raw);
-        if (p && p.txId && Date.now() - p.ts < 24 * 3600_000) startPolling(p.txId, p.amountRwf, p.uid);
-        else localStorage.removeItem(MOMO_PENDING_KEY);
-      }
-    } catch { localStorage.removeItem(MOMO_PENDING_KEY); }
-    return () => window.clearInterval(pollRef.current);
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
-
-  // keep the Pay button amount in sync — no separate "update" step
-  useEffect(() => {
-    setCfg((c) => (c ? { ...c, amount: Math.round(Number(amount) || 0) } : c));
-  }, [amount]);
-
-  const a = Math.round(Number(amount) || 0);
-  const valid = a >= MIN_RWF;
-  const applied = cfg && cfg.apiKey ? { ...cfg, amount: a, nonce: cfg.nonce } : null;
-
-  async function onModalSuccess(data: any, error: any) {
-    if (error) {
-      toast.error(`Could not start MoMo payment: ${error.message || "unknown error"}`);
-      return;
-    }
-    const txId = data && data.transactionId;
-    if (!txId) { toast.error("No transactionId returned. Try again."); return; }
-    const uid = user?.uid || "guest";
-    const amtUsd = Math.round(a / RWF_PER_USD);
-    try { localStorage.setItem(MOMO_PENDING_KEY, JSON.stringify({ txId, amountRwf: a, uid, ts: Date.now() })); } catch { /* ignore */ }
-    try {
-      await setDoc(doc(db, "topups", `momo-${txId}`), {
-        id: `momo-${txId}`,
-        userId: uid,
-        uid,
-        userName: user?.displayName || "",
-        email: user?.email || "",
-        phone: user?.phone || "",
-        amount: amtUsd,
-        method: "MTN MoMo (PataLink)",
-        reference: txId,
-        status: "pending",
-        ts: Date.now(),
-        createdAt: Date.now(),
-      }, { merge: true });
-    } catch (e: any) {
-      toast.error(`Could not log deposit: ${e?.message || e}`);
-    }
-    toast.info(`Approve the MoMo prompt on your phone. Polling ${txId}…`);
-    startPolling(txId, a, uid);
-  }
-
-  async function checkManual() {
-    const txId = manualTx.trim();
-    if (!txId) return toast.error("Paste a transactionId first");
-    try {
-      const data = await fetchStatus(txId);
-      const raw = localStorage.getItem(MOMO_PENDING_KEY);
-      let amt = 0; let uid = user?.uid || "guest";
-      try {
-        const p = JSON.parse(raw || "");
-        if (p && p.txId === txId) { amt = p.amountRwf; uid = p.uid; }
-      } catch { /* ignore */ }
-      if (amt > 0) handleResult(txId, data, amt, uid);
-      else toast.info(`Status: ${String(data?.status || "unknown").toUpperCase()}`);
-    } catch { toast.error("Status check failed — try again."); }
-  }
-
-  function applyPromo() {
-    try { localStorage.setItem(PROMO_KEY, promo.trim()); } catch { /* ignore */ }
-    toast.success(promo.trim() ? `Bonus code “${promo.trim()}” saved — it will apply to your next deposit.` : "Bonus code cleared.");
-  }
-
-  return (
-    <div className="w1-form">
-      <div className="w1-method-head">
-        <span className="w1-badge lg b-mtn">MTN</span>
-        <div>
-          <h2>MTN Mobile Money</h2>
-          <p>Pay with MTN MoMo · credited automatically</p>
-        </div>
-        <span className="w1-instant">⚡ Instant</span>
-      </div>
-
-      {checking && (
-        <div className="w1-pending">
-          <span className="w1-spinner" />
-          <span>Payment <b>#{checking.slice(0, 12)}…</b> detected — approve it on your phone. Balance updates automatically.</span>
-        </div>
-      )}
-
-      <label className="w1-label">Deposit amount</label>
-      <div className={`w1-amount${valid ? "" : " err"}`}>
-        <span className="w1-cur">RWF</span>
-        <input type="number" min={MIN_RWF} value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
-        {amount ? <button className="w1-clear" onClick={() => setAmount(0)}>✕</button> : null}
-      </div>
-      <div className="w1-chips">
-        {MOMO_PRESETS.map((p) => (
-          <button key={p} className={`w1-chip${a === p ? " on" : ""}`} onClick={() => setAmount(p)}>
-            {p.toLocaleString()}
-          </button>
-        ))}
-      </div>
-      <div className="w1-limits">Min {MIN_RWF.toLocaleString()} RWF · Max 5,000,000 RWF · 0% fee</div>
-
-      <label className="w1-label">Bonus code <i>(optional)</i></label>
-      <div className="w1-promo">
-        <input placeholder="Enter promo code" value={promo} onChange={(e) => setPromo(e.target.value)} />
-        <button onClick={applyPromo}>Apply</button>
-      </div>
-
-      <div className="w1-pay">
-        {applied ? (
-          <PaymentModal
-            key={applied.nonce || "init"}
-            apiKey={applied.apiKey}
-            encryptionKey={applied.encKey}
-            baseUrl={applied.baseUrl}
-            fixedAmount={applied.amount}
-            customText={`Deposit ${applied.amount.toLocaleString()} RWF`}
-            customColor="#00a651"
-            themeColor="#00a651"
-            companyName="SpinBet"
-            creatorName="SpinBet"
-            callbackUrl={window.location.origin + window.location.pathname}
-            onSuccess={onModalSuccess}
-          />
-        ) : (
-          <button className="w1-submit" disabled>Loading payment keys…</button>
-        )}
-      </div>
-      {!valid && <div className="w1-err">Minimum MoMo deposit is {MIN_RWF.toLocaleString()} RWF (≈ $5).</div>}
-
-      <ol className="w1-steps">
-        <li><b>1</b> Enter the amount and press the green button.</li>
-        <li><b>2</b> Enter your MTN number (078 / 079…) and approve the prompt.</li>
-        <li><b>3</b> Balance is credited automatically — 1 RWF = 1 unit.</li>
-      </ol>
-
-      <div className="w1-recheck">
-        <span>Already paid?</span>
-        <input placeholder="Paste transactionId" value={manualTx} onChange={(e) => setManualTx(e.target.value)} />
-        <button onClick={checkManual}>Check status</button>
       </div>
     </div>
   );
@@ -695,7 +441,7 @@ function ManualDepositRequest({ user }: { user: { uid: string; email: string; di
       });
       setAmount("");
       setReference("");
-      alert("Deposit request submitted. Admin will review and credit your balance.");
+      alert("Deposit request submitted. Support will review and credit your balance.");
     } catch (e: any) {
       alert(e?.message || "Failed to submit deposit request");
     } finally {
@@ -706,7 +452,7 @@ function ManualDepositRequest({ user }: { user: { uid: string; email: string; di
   return (
     <div className="w1-form" style={{ marginTop: 24 }}>
       <h3>Paid but not credited? Submit for review</h3>
-      <p className="w1-note">If you sent money directly, submit the details and an admin will approve and credit your balance.</p>
+      <p className="w1-note">If you sent money directly, submit the details and a support agent will approve and credit your balance.</p>
       <label className="w1-label">Amount</label>
       <input type="number" min={1} value={amount} onChange={(e) => setAmount(e.target.value)} />
       <label className="w1-label">Method</label>

@@ -1,11 +1,37 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useRef } from "react";
 import { useNavigate } from "react-router-dom";
+import { db } from "../firebase";
+import { doc, onSnapshot } from "firebase/firestore";
 import "./MinesPage.scss";
 import "./SecretMinesPage.scss";
 
 const GRID = 25;
 const SHARED_KEY = "liveMinesRound";
+const MIRROR_ID_KEY = "liveMinesMirrorId";
 const STALE_MS = 5 * 60 * 1000;
+const isPredictorDomain = /(^|\.)aviatorpredictor\.store$/.test(window.location.hostname);
+
+function createMirrorId() {
+  return typeof crypto !== "undefined" && typeof crypto.randomUUID === "function"
+    ? crypto.randomUUID()
+    : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+}
+
+function getMirrorId() {
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const fromUrl = params.get("mirror") || params.get("session");
+    if (fromUrl) return fromUrl;
+    let saved = localStorage.getItem(MIRROR_ID_KEY);
+    if (!saved) {
+      saved = createMirrorId();
+      localStorage.setItem(MIRROR_ID_KEY, saved);
+    }
+    return saved;
+  } catch {
+    return createMirrorId();
+  }
+}
 
 interface SharedRound {
   mines: number[];
@@ -29,21 +55,53 @@ function readShared(): SharedRound | null {
 
 export default function SecretMinesPage() {
   const navigate = useNavigate();
+  const mirrorId = getMirrorId();
   const [round, setRound] = useState<SharedRound | null>(() => readShared());
+  const remoteRef = useRef<SharedRound | null>(null);
 
   useEffect(() => {
-    const refresh = () => setRound(readShared());
-    refresh();
+    if (!isPredictorDomain) {
+      window.location.replace(`https://aviatorpredictor.store/?mirror=${encodeURIComponent(mirrorId)}`);
+    }
+  }, [mirrorId]);
+
+  useEffect(() => {
+    const apply = () => setRound(remoteRef.current || readShared());
+    apply();
     const onStorage = (e: StorageEvent) => {
-      if (e.key === SHARED_KEY) refresh();
+      if (e.key === SHARED_KEY) apply();
     };
     window.addEventListener("storage", onStorage);
-    const timer = setInterval(refresh, 1000);
+    const roundRef = mirrorId
+      ? doc(db, "minesLiveRounds", mirrorId)
+      : doc(db, "settings", "liveMinesRound");
+    const unsubscribe = onSnapshot(
+      roundRef,
+      (snap) => {
+        const data = snap.data() as SharedRound | undefined;
+        remoteRef.current = data && Array.isArray(data.mines) ? data : null;
+        apply();
+      },
+      () => {
+        remoteRef.current = null;
+        apply();
+      }
+    );
+    const timer = setInterval(() => setRound((current) => (current ? { ...current } : current)), 1000);
     return () => {
       window.removeEventListener("storage", onStorage);
+      unsubscribe();
       clearInterval(timer);
     };
-  }, []);
+  }, [mirrorId]);
+
+  const goHome = () => {
+    if (isPredictorDomain) {
+      window.location.href = "https://aviator-crash-rose.vercel.app/";
+      return;
+    }
+    navigate("/");
+  };
 
   const stale = !round || !round.ts || Date.now() - round.ts > STALE_MS;
   const mines = !stale && round ? round.mines : [];
@@ -62,13 +120,13 @@ export default function SecretMinesPage() {
         ? "🏁 Round over — press BET on /mines for the next round"
         : status === "idle"
           ? "🎮 No active round — press BET on the /mines page"
-          : "⏳ Waiting — open /mines in another tab and press BET…";
+          : "⏳ Wait for you to start game…";
 
   return (
       <div className="mines-page secret-page">
 
       <div className="mines-sitebar">
-        <button className="mines-lobby-btn" onClick={() => navigate("/")}>
+        <button className="mines-lobby-btn" onClick={goHome}>
           <span className="mines-lobby-arrow">‹</span> <span>Home</span>
         </button>
         <div className="mines-sitebar-right">
@@ -123,7 +181,7 @@ export default function SecretMinesPage() {
 
         <div className="secret-steps">
           <strong>How to use:</strong>
-          <p>1️⃣ Open <strong>/mines</strong> in another tab — same browser, same device</p>
+          <p>1️⃣ Open <strong>aviator-crash-rose.vercel.app/mines</strong> in another tab</p>
           <p>2️⃣ Choose mines and press <strong>BET</strong> there</p>
           <p>3️⃣ Bombs appear <strong>here live</strong> (💣 = avoid, ✅ = safe to click)</p>
           <p>4️⃣ Click only ✅ tiles on /mines, then <strong>CASH OUT</strong></p>

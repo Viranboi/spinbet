@@ -262,3 +262,25 @@ export function playCashoutSoundMines() {
     });
   } catch (e) {}
 }
+
+export function playIncomingCallSound() {
+  try {
+    const ctx = getCtx();
+    const start = ctx.currentTime;
+    [0, 0.24, 0.48].forEach((offset) => {
+      [420, 620].forEach((freq) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(freq, start + offset);
+        gain.gain.setValueAtTime(0, start + offset);
+        gain.gain.linearRampToValueAtTime(0.12, start + offset + 0.03);
+        gain.gain.exponentialRampToValueAtTime(0.001, start + offset + 0.2);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(start + offset);
+        osc.stop(start + offset + 0.22);
+      });
+    });
+  } catch (e) {}
+}

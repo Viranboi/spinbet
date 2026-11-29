@@ -483,20 +483,24 @@ export const Provider = ({ children }: any) => {
     gameActiveRef.current = true;
     let cancelled = false;
 
+    let nextNonce: number | null = null;
+
     const startRound = async () => {
       while (gameActiveRef.current && !cancelled) {
-        const st = await fetchRoundState();
+        const st = await fetchRoundState(nextNonce);
         if (cancelled || !gameActiveRef.current) break;
 
         if (st.history && st.history.length) setHistory(st.history);
 
+        const nonce = Number.isFinite(st.nonce) ? Number(st.nonce) : st.roundIndex || 0;
+        nextNonce = nonce + 1;
         const crashPoint = st.current;
         // Variable-length rounds: BET pause → fly at uniform speed → END pause.
         // The server is only the crash-point source; flight time is
         // (crash-1)/0.5s so every round climbs at the same speed.
         const BET_LOCAL_MS = st.betMs || 4000;
         const END_LOCAL_MS = st.endMs || 4000;
-        const roundId = `R${Date.now()}-${Math.floor(Math.random() * 9999)}`;
+        const roundId = `R${nonce}-${Date.now()}`;
 
         setCurrentRoundId(roundId);
         setWatcherCount(generateWatcherCount());
@@ -534,7 +538,7 @@ export const Provider = ({ children }: any) => {
           const newRound: ProvablyFairRound = {
             serverSeed: st.serverSeed || "unknown",
             clientSeed: st.clientSeed || "unknown",
-            nonce: st.nonce || 0,
+            nonce,
             crashPoint,
             hash: st.hash || "",
             timestamp: Date.now(),

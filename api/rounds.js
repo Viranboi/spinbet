@@ -27,8 +27,13 @@ module.exports = async (req, res) => {
   res.setHeader("Cache-Control", "no-store");
 
   const now = Date.now();
-  const idx = Math.max(0, Math.floor((now - EPOCH_MS) / ROUND_MS));
-  const msIntoPhase = now - (EPOCH_MS + idx * ROUND_MS);
+  const timeIdx = Math.max(0, Math.floor((now - EPOCH_MS) / ROUND_MS));
+  const requestedNonce = Number(req.query.nonce);
+  const idx =
+    req.query.nonce !== undefined && Number.isFinite(requestedNonce)
+      ? Math.max(0, Math.floor(requestedNonce))
+      : timeIdx;
+  const msIntoPhase = now - (EPOCH_MS + timeIdx * ROUND_MS);
   const phase =
     msIntoPhase < BET_MS
       ? "BET"
@@ -57,7 +62,7 @@ module.exports = async (req, res) => {
   res.status(200).json({
     now,
     roundIndex: idx,
-    roundStart: EPOCH_MS + idx * ROUND_MS,
+    roundStart: EPOCH_MS + timeIdx * ROUND_MS,
     msIntoPhase,
     phase,
     betMs: BET_MS,

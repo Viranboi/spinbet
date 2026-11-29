@@ -29,11 +29,12 @@ function applyServerTime(serverNow: number, rtt: number): void {
   serverOffset = serverNow + rtt / 2 - Date.now();
 }
 
-export async function fetchRoundState(): Promise<RoundState> {
+export async function fetchRoundState(nonce?: number | null): Promise<RoundState> {
   for (;;) {
     try {
       const t0 = Date.now();
-      const res = await fetch("/api/rounds", { cache: "no-store" });
+      const url = nonce === undefined || nonce === null ? "/api/rounds" : `/api/rounds?nonce=${nonce}`;
+      const res = await fetch(url, { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
         if (data && typeof data.now === "number") {

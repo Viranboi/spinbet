@@ -51,8 +51,10 @@ app.get("/api/rounds", (req, res) => {
   res.set("Access-Control-Allow-Origin", "*");
   res.set("Cache-Control", "no-store");
   const now = Date.now();
-  const idx = Math.max(0, Math.floor((now - EPOCH_MS) / ROUND_MS));
-  const msIntoPhase = now - (EPOCH_MS + idx * ROUND_MS);
+  const timeIdx = Math.max(0, Math.floor((now - EPOCH_MS) / ROUND_MS));
+  const requestedNonce = Number(req.query.nonce);
+  const idx = req.query.nonce !== undefined && Number.isFinite(requestedNonce) ? Math.max(0, Math.floor(requestedNonce)) : timeIdx;
+  const msIntoPhase = now - (EPOCH_MS + timeIdx * ROUND_MS);
   const phase = msIntoPhase < BET_MS ? "BET" : msIntoPhase < BET_MS + PLAY_MS ? "PLAYING" : "GAMEEND";
   const count = Math.min(Math.max(parseInt(req.query.count, 10) || 12, 1), 50);
   const historyCount = Math.min(Math.max(parseInt(req.query.history, 10) || 40, 0), 100);
@@ -62,7 +64,7 @@ app.get("/api/rounds", (req, res) => {
   for (let i = historyCount; i >= 1; i--) history.push(crashPoint(idx - i));
   history.reverse();
   const sig = crypto.createHmac("sha256", SERVER_SEED).update(`${CLIENT_SEED}:${idx}`).digest("hex");
-  res.json({ now, roundIndex: idx, roundStart: EPOCH_MS + idx * ROUND_MS, msIntoPhase, phase, betMs: BET_MS, playMs: PLAY_MS, endMs: END_MS, roundMs: ROUND_MS, current: crashPoint(idx), next, history, serverSeed: SERVER_SEED, clientSeed: CLIENT_SEED, nonce: idx, hash: sig });
+  res.json({ now, roundIndex: idx, roundStart: EPOCH_MS + timeIdx * ROUND_MS, msIntoPhase, phase, betMs: BET_MS, playMs: PLAY_MS, endMs: END_MS, roundMs: ROUND_MS, current: crashPoint(idx), next, history, serverSeed: SERVER_SEED, clientSeed: CLIENT_SEED, nonce: idx, hash: sig });
 });
 
 exports.api = onRequest({ region: "us-central1" }, app);

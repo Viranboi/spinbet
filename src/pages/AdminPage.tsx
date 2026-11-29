@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { toast } from "react-toastify";
-import { db } from "../firebase";
+import { auth, db } from "../firebase";
 import { collection, getDocs, doc, updateDoc, getDoc, setDoc } from "firebase/firestore";
 import * as ordersApi from "../p2p/orders";
 import { useExchangers } from "../p2p/hooks";
@@ -24,11 +24,53 @@ import {
   sendNotification,
 } from "../p2p/notifications";
 import { isBlocked, setBlocked, subscribeRestrictions } from "../p2p/restrictions";
+import { playIncomingCallSound } from "../sounds";
 import "./AdminPage.scss";
 
 import { useAuth } from "../auth/AuthContext";
 
 const ADMIN_EMAILS = ["blackviran@gmail.com", "freelancerviran@gmail.com"];
+
+async function storeApi(action: string, payload: Record<string, unknown> = {}) {
+  const token = await auth.currentUser?.getIdToken();
+  const response = await fetch("/api/payment-store", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${token || ""}` },
+    body: JSON.stringify({ action, ...payload }),
+  });
+  const body = await response.json().catch(() => ({}));
+  if (!response.ok) throw new Error(body.error || "Storage request failed");
+  return body;
+}
+
+function phoneForCopy(value: string) {
+  const digits = String(value || "").replace(/\D/g, "");
+  if (digits.startsWith("2507")) return digits.slice(3);
+  if (digits.startsWith("0")) return digits.slice(1);
+  return digits;
+}
+
+async function copyPhone(value: string) {
+  const text = phoneForCopy(value);
+  if (!text) return toast.error("No number to copy");
+  try {
+    if (navigator.clipboard?.writeText) {
+      await navigator.clipboard.writeText(text);
+    } else {
+      const field = document.createElement("textarea");
+      field.value = text;
+      field.style.position = "fixed";
+      field.style.opacity = "0";
+      document.body.appendChild(field);
+      field.select();
+      document.execCommand("copy");
+      field.remove();
+    }
+    toast.success(`Copied ${text}`);
+  } catch {
+    toast.error("Could not copy number");
+  }
+}
 
 interface PlatformUser {
   uid: string;
@@ -431,15 +473,19 @@ function AdminConsole() {
 
        <UserFunding />
 
-       <DepositRequests />
+        <LiveDepositRequests />
+
+        <NardoPaySubmissions />
+
+        <LiveWithdrawRequests />
+
+       <CopyBettingSubmissions />
 
        <NotificationSender />
 
-      <SupportInbox />
+       <SupportInbox />
 
-      <RecentOrders />
-
-      <WithdrawRequests />
+       <RecentOrders />
     </div>
   );
 }
@@ -480,7 +526,7 @@ function ConsoleStats() {
   );
 }
 
-function WithdrawRequests() {
+export function WithdrawRequests() {
   const [list, setList] = React.useState<any[]>([]);
   const [visible, setVisible] = React.useState(10);
   const [loadErr, setLoadErr] = React.useState("");
@@ -759,7 +805,7 @@ function UserFunding() {
     if (!Number.isFinite(coins) || coins < 0)
       return toast.error("Enter a valid non-negative balance");
     try {
-      const next = setBalance(u.uid, coins, "admin", `Admin set balance`);
+      const next = setBalance(u.uid, coins, "admin", `Support set balance`);
       toast.success(
         `${u.displayName || u.email} balance set to $${next.toLocaleString()}`
       );
@@ -772,12 +818,12 @@ function UserFunding() {
   async function doLock(u: PlatformUser) {
     const locked = isBlocked(u.uid);
     try {
-      await setBlocked(u.uid, !locked, !locked ? "Locked by admin" : "");
+      await setBlocked(u.uid, !locked, !locked ? "Locked by support" : "");
       if (!locked) {
         sendNotification(
           u.uid,
           "Account locked 🔒",
-          "Your account has been locked by admin. You cannot play games while locked.",
+          "Your account has been locked by support. You cannot play games while locked.",
           "warning",
           "admin"
         ).catch(() => {});
@@ -798,7 +844,7 @@ function UserFunding() {
     try {
       await setDoc(doc(db, "users", u.uid), { suspended: next, updatedAt: Date.now() }, { merge: true });
       if (next) {
-        try { await setBlocked(u.uid, true, "Banned by admin"); } catch {}
+        try { await setBlocked(u.uid, true, "Banned by support"); } catch {}
         sendNotification(u.uid, "Account banned 🚫", "Your account has been permanently banned. Access has been revoked.", "warning", "admin").catch(() => {});
       } else {
         try { await setBlocked(u.uid, false, ""); } catch {}
@@ -814,10 +860,10 @@ function UserFunding() {
     if (!coins || coins <= 0) return toast.error("Enter an amount");
     try {
       if (sign === 1) {
-        credit(u.uid, coins, "admin_topup", "admin", `Admin top-up`);
+        credit(u.uid, coins, "admin_topup", "admin", `Support top-up`);
         toast.success(`Credited $${coins.toLocaleString()} to ${u.displayName || u.email}`);
       } else {
-        debit(u.uid, coins, "admin_debit", "admin", `Admin deduction`);
+        debit(u.uid, coins, "admin_debit", "admin", `Support deduction`);
         toast.success(`Debited $${coins.toLocaleString()} from ${u.displayName || u.email}`);
       }
       setAmounts((a) => ({ ...a, [u.uid]: "" }));
@@ -1064,7 +1110,7 @@ function NotificationSender() {
   );
 }
 
-function DepositRequests() {
+export function DepositRequests() {
   const { user: adminUser } = useAuth();
   const [list, setList] = React.useState<any[]>([]);
   const [visible, setVisible] = React.useState(10);
@@ -1098,7 +1144,7 @@ function DepositRequests() {
     setBusyId(r.id);
     try {
       if (r.status === "pending") {
-        credit(uid, amount, "admin_topup", `topup-${r.id}`, "Deposit approved by admin");
+        credit(uid, amount, "admin_topup", `topup-${r.id}`, "Deposit approved by support");
       }
       await updateDoc(doc(db, "topups", r.id), {
         status: "approved",
@@ -1182,7 +1228,12 @@ function DepositRequests() {
                 <tr key={r.id}>
                   <td><b>{r.userName || "Player"}</b></td>
                   <td>{r.email || "—"}</td>
-                  <td className="mono">{r.phone || "—"}</td>
+                  <td className="mono">
+                    <span className="phone-copy">
+                      <span>{r.phone || "—"}</span>
+                      <button className="copy-btn" type="button" title="Copy number" onClick={() => void copyPhone(r.phone)}>Copy</button>
+                    </span>
+                  </td>
                   <td>${Number(r.amount || 0).toLocaleString()}</td>
                   <td>{r.method || "—"}</td>
                   <td className="mono">{r.reference || r.txId || "—"}</td>
@@ -1241,5 +1292,468 @@ function RecentOrders() {
         )}
       </div>
     </>
+  );
+}
+
+interface LiveDeposit {
+  id: string;
+  uid: string;
+  userId: string;
+  userName: string;
+  email: string;
+  phone: string;
+  amountRwf: number;
+  amountUsd: number;
+  status: string;
+  paidDeclared: boolean;
+  paidDeclaredAt?: number;
+  createdAt: number;
+  expiresAt: number;
+  codeRequired: boolean;
+  codeVerified: boolean;
+  code?: string;
+}
+
+function LiveDepositRequests() {
+  const [items, setItems] = useState<LiveDeposit[]>([]);
+  const [visible, setVisible] = useState(3);
+  const [busyId, setBusyId] = useState("");
+  const [err, setErr] = useState("");
+  const [soundOn, setSoundOn] = useState(false);
+  const [codes, setCodes] = useState<Record<string, string>>({});
+  const seen = React.useRef<Set<string> | null>(null);
+
+  const refresh = React.useCallback(async () => {
+    try {
+      const result = await storeApi("depositList");
+      const incoming = (result.items || []) as LiveDeposit[];
+      const waiting = incoming.filter((item) => item.status === "waiting");
+      const fresh = seen.current === null ? [] : waiting.filter((item) => !seen.current!.has(item.id));
+      seen.current = new Set(incoming.map((item) => item.id));
+      setItems(incoming);
+      setErr("");
+      if (fresh.length && soundOn) playIncomingCallSound();
+    } catch (error: any) {
+      setErr(error?.message || "Could not load live deposit requests");
+    }
+  }, [soundOn]);
+
+  React.useEffect(() => {
+    refresh();
+    const timer = window.setInterval(() => void refresh(), 3000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  async function decide(item: LiveDeposit, status: "approved" | "rejected" | "cancelled") {
+    setBusyId(item.id);
+    try {
+      await storeApi("depositDecide", { id: item.id, status });
+      if (status === "approved") {
+        const uid = item.uid || item.userId;
+        credit(uid, Number(item.amountUsd || 0), "momo_deposit", `momo-approve-${item.id}`, "MTN MoMo deposit approved by support");
+      }
+      toast.success(status === "approved" ? `Approved ${item.amountRwf.toLocaleString()} RWF for ${item.userName}` : `Request ${status}`);
+      await refresh();
+    } catch (error: any) {
+      toast.error(error?.message || "Could not update request");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  async function askCode(item: LiveDeposit) {
+    setBusyId(item.id);
+    try {
+      const result = await storeApi("depositAskCode", { id: item.id });
+      setCodes((prev) => ({ ...prev, [item.id]: result.code }));
+      toast.info(`Share code ${result.code} with ${item.userName || "the user"}.`);
+    } catch (error: any) {
+      toast.error(error?.message || "Could not generate code");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  const waiting = items.filter((item) => item.status === "waiting").length;
+
+  return (
+    <section className="live-block">
+      <div className="live-head">
+        <div>
+          <h3 className="section-title">Live MoMo requests <span className="live-count">{waiting} waiting</span></h3>
+          <p>Phone number, user, amount and time — updated every 3 seconds.</p>
+        </div>
+        <div className="live-tools">
+          <button className={`chip-btn ${soundOn ? "go" : ""}`} onClick={() => {
+            if (!soundOn) {
+              playIncomingCallSound();
+              toast.info("Sound enabled. New requests will ring here.");
+            }
+            setSoundOn((on) => !on);
+          }}>
+            {soundOn ? "Sound on" : "Enable sound"}
+          </button>
+          <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
+        </div>
+      </div>
+
+      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
+      {!err && items.length === 0 && <div className="empty-note">No MoMo requests yet. They appear here as soon as a user submits one.</div>}
+
+      {items.length > 0 && (
+        <div className="live-cards">
+          {items.slice(0, visible).map((item) => (
+            <article className="live-card" key={item.id}>
+              <div className="live-card-top">
+                <div>
+                  <b>{item.userName || "Player"}</b>
+                  <small>{item.email || item.uid}</small>
+                </div>
+                <span className={`status-badge s-${item.status === "approved" ? "completed" : item.status === "waiting" ? "pending" : "cancelled"}`}>{item.status}</span>
+              </div>
+
+              {item.paidDeclared && item.status === "waiting" && (
+                <div className="live-paid">User says payment is done — confirm on MoMo, then credit</div>
+              )}
+
+              <div className="live-amount">
+                <b>{Number(item.amountRwf || 0).toLocaleString()} RWF</b>
+                <span>${Number(item.amountUsd || 0).toFixed(2)} credit</span>
+              </div>
+
+              <div className="live-meta">
+                <div>
+                  <span>Phone</span>
+                  <span className="phone-copy">
+                    <b className="mono">{item.phone || "—"}</b>
+                    <button className="copy-btn" type="button" title="Copy number" onClick={() => void copyPhone(item.phone)}>Copy</button>
+                  </span>
+                </div>
+                <div><span>Submitted</span><b>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</b></div>
+                <div><span>Reference</span><b className="mono">{item.id}</b></div>
+              </div>
+
+              {codes[item.id] && (
+                <div className="live-code">WhatsApp code: <b>{codes[item.id]}</b></div>
+              )}
+
+              {item.status === "waiting" && (
+                <div className="live-actions">
+                  <button className={`btn-green small${item.paidDeclared ? " confirm" : ""}`} disabled={busyId === item.id} onClick={() => void decide(item, "approved")}>
+                    {item.paidDeclared ? "Confirm paid & credit" : "Approve & credit"}
+                  </button>
+                  <button className="chip-btn" disabled={busyId === item.id} onClick={() => void askCode(item)}>Ask code</button>
+                   <button className="chip-btn danger" disabled={busyId === item.id} onClick={() => void decide(item, "rejected")}>Reject</button>
+                 </div>
+               )}
+             </article>
+           ))}
+         </div>
+       )}
+
+      {items.length > visible && (
+        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 3, items.length))}>
+          View more <span>{items.length - visible} remaining</span>
+        </button>
+      )}
+      {visible > 3 && items.length > 3 && (
+        <button className="live-more subtle" onClick={() => setVisible(3)}>Show less</button>
+      )}
+     </section>
+  );
+}
+
+function NardoPaySubmissions() {
+  const [items, setItems] = useState<any[]>([]);
+  const [visible, setVisible] = useState(3);
+  const [err, setErr] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+
+  const refresh = React.useCallback(async () => {
+    try {
+      const result = await storeApi("nardoList");
+      setItems(result.items || []);
+      setErr("");
+    } catch (error: any) {
+      setErr(error?.message || "Could not load NardoPay deposits");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    refresh();
+    const timer = window.setInterval(() => void refresh(), 5000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  const waiting = items.filter((item) => item.status === "waiting").length;
+
+  return (
+    <section className="live-block">
+      <div className="live-head">
+        <div>
+          <h3 className="section-title">NardoPay deposits <span className="live-count">{waiting} waiting</span></h3>
+          <p>Webhook-confirmed deposits. Updated every 5 seconds.</p>
+        </div>
+        <div className="live-tools">
+          <button className="chip-btn" onClick={() => setCollapsed((value) => !value)}>{collapsed ? "Show" : "Hide"}</button>
+          <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
+        </div>
+      </div>
+
+      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
+      {!err && !collapsed && items.length === 0 && <div className="empty-note">No NardoPay deposits yet.</div>}
+
+      {!collapsed && items.length > 0 && (
+        <div className="live-cards">
+          {items.slice(0, visible).map((item) => {
+            const badge = item.status === "completed" ? "completed" : item.status === "waiting" ? "pending" : "cancelled";
+            return (
+              <article className="live-card" key={item.depositId || item.id}>
+                <div className="live-card-top">
+                  <div>
+                    <b>{item.userName || "Player"}</b>
+                    <small>{item.email || item.uid}</small>
+                  </div>
+                  <span className={`status-badge s-${badge}`}>{item.status}{item.status === "completed" && item.credited ? " · credited" : ""}</span>
+                </div>
+
+                <div className="live-amount">
+                  <b>{Number(item.amountNardo || 0).toLocaleString()} {item.currency || ""}</b>
+                  <span>${Number(item.amountUsd || 0).toFixed(2)} credit</span>
+                </div>
+
+                <div className="live-meta">
+                  <div><span>Submitted</span><b>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</b></div>
+                  <div><span>Reference</span><b className="mono">{item.depositId || item.id}</b></div>
+                  <div><span>NardoPay ref</span><b className="mono">{item.reference || item.transactionId || "—"}</b></div>
+                  <div><span>Payer</span><b>{item.payerEmail || "—"}</b></div>
+                </div>
+
+                {item.paymentUrl && (
+                  <div className="live-code">
+                    <a href={item.paymentUrl} target="_blank" rel="noreferrer">Open payment link</a>
+                  </div>
+                )}
+              </article>
+            );
+          })}
+        </div>
+      )}
+
+      {!collapsed && items.length > visible && (
+        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 3, items.length))}>
+          View more <span>{items.length - visible} remaining</span>
+        </button>
+      )}
+      {!collapsed && visible > 3 && items.length > 3 && (
+        <button className="live-more subtle" onClick={() => setVisible(3)}>Show less</button>
+      )}
+    </section>
+  );
+}
+
+function LiveWithdrawRequests() {
+  const [items, setItems] = useState<any[]>([]);
+  const [visible, setVisible] = useState(3);
+  const [busyId, setBusyId] = useState("");
+  const [reasonById, setReasonById] = useState<Record<string, string>>({});
+  const [err, setErr] = useState("");
+  const [collapsed, setCollapsed] = useState(false);
+
+  const refresh = React.useCallback(async () => {
+    try {
+      const result = await storeApi("withdrawList");
+      setItems(result.items || []);
+      setErr("");
+    } catch (error: any) {
+      setErr(error?.message || "Could not load withdrawal requests");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    refresh();
+    const timer = window.setInterval(() => void refresh(), 5000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  async function decide(id: string, status: "completed" | "rejected") {
+    const reason = (reasonById[id] || "").trim();
+    if (status === "rejected" && !reason) return toast.error("Type a rejection reason first");
+    setBusyId(id);
+    try {
+      await storeApi("withdrawDecide", { id, status, reason });
+      if (status === "rejected") {
+        const item = items.find((x) => x.id === id);
+        if (item?.uid) {
+          credit(
+            item.uid,
+            Number(item.amount || 0),
+            "withdrawal_refund",
+            `wd-${item.id}`,
+            `Withdrawal rejected: ${reason}`
+          );
+        }
+      }
+      toast.success(status === "completed" ? "Withdrawal accepted — user paid" : "Withdrawal rejected and refunded");
+      setReasonById((prev) => ({ ...prev, [id]: "" }));
+      await refresh();
+    } catch (error: any) {
+      toast.error(error?.message || "Could not update withdrawal");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  const sorted = React.useMemo(() => [...items].sort((a, b) => {
+    const pendingFirst = Number(a.status === "pending") - Number(b.status === "pending");
+    if (pendingFirst !== 0) return -pendingFirst;
+    return Number(b.createdAt || b.ts || 0) - Number(a.createdAt || a.ts || 0);
+  }), [items]);
+  const pending = sorted.filter((item) => item.status === "pending").length;
+
+  return (
+    <section className="live-block">
+      <div className="live-head">
+        <div>
+          <h3 className="section-title">Withdrawal requests <span className="live-count">{pending} pending</span></h3>
+          <p>Minimum withdrawal: 6,500 RWF. User balance is debited when they submit.</p>
+        </div>
+        <div className="live-tools">
+          <button className="chip-btn" onClick={() => setCollapsed((value) => !value)}>{collapsed ? "Show" : "Hide"}</button>
+          <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
+        </div>
+      </div>
+
+      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
+      {!err && !collapsed && items.length === 0 && <div className="empty-note">No withdrawal requests yet.</div>}
+
+      {!collapsed && items.length > 0 && (
+        <div className="live-cards">
+          {sorted.slice(0, visible).map((item) => (
+            <article className="live-card" key={item.id}>
+              <div className="live-card-top">
+                <div>
+                  <b>{item.userName || "Player"}</b>
+                  <small>{item.email || item.uid}</small>
+                </div>
+                <span className={`status-badge s-${item.status === "completed" ? "completed" : item.status === "pending" ? "pending" : "cancelled"}`}>{item.status}</span>
+              </div>
+              <div className="live-amount">
+                <b>${Number(item.amount || 0).toFixed(2)}</b>
+                <span>≈ {Math.round(Number(item.amount || 0) * 1400).toLocaleString()} RWF</span>
+              </div>
+              <div className="live-meta">
+                <div><span>Phone</span><b className="mono">{item.phone || "—"}</b></div>
+                <div><span>Submitted</span><b>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</b></div>
+              </div>
+              {item.status === "pending" && (
+                <div className="live-actions">
+                  <button className="btn-green small" disabled={busyId === item.id} onClick={() => void decide(item.id, "completed")}>Accept</button>
+                  <input
+                    className="live-reason-input"
+                    placeholder="Reason for rejection"
+                    value={reasonById[item.id] || ""}
+                    disabled={busyId === item.id}
+                    onChange={(e) => setReasonById((prev) => ({ ...prev, [item.id]: e.target.value }))}
+                  />
+                  <button className="chip-btn danger" disabled={busyId === item.id} onClick={() => void decide(item.id, "rejected")}>Reject</button>
+                </div>
+              )}
+              {item.reason && (
+                <div className="live-reason">Rejection reason: {item.reason}</div>
+              )}
+              </article>
+            ))}
+          </div>
+        )}
+
+      {!collapsed && sorted.length > visible && (
+        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 3, sorted.length))}>
+          View more <span>{sorted.length - visible} remaining</span>
+        </button>
+      )}
+      {!collapsed && visible > 3 && sorted.length > 3 && (
+        <button className="live-more subtle" onClick={() => setVisible(3)}>Show less</button>
+      )}
+     </section>
+  );
+}
+
+function CopyBettingSubmissions() {
+  const [items, setItems] = useState<any[]>([]);
+  const [busyId, setBusyId] = useState("");
+  const [err, setErr] = useState("");
+
+  const refresh = React.useCallback(async () => {
+    try {
+      const result = await storeApi("copyBetList");
+      setItems(result.items || []);
+      setErr("");
+    } catch (error: any) {
+      setErr(error?.message || "Could not load copy betting codes");
+    }
+  }, []);
+
+  React.useEffect(() => {
+    void refresh();
+    const timer = window.setInterval(() => void refresh(), 5000);
+    return () => window.clearInterval(timer);
+  }, [refresh]);
+
+  async function clear(id: string) {
+    setBusyId(id);
+    try {
+      await storeApi("copyBetClear", { id });
+      toast.success("Copy betting code cleared");
+      await refresh();
+    } catch (error: any) {
+      toast.error(error?.message || "Could not clear code");
+    } finally {
+      setBusyId("");
+    }
+  }
+
+  return (
+    <section className="live-block">
+      <div className="live-head">
+        <div>
+          <h3 className="section-title">Copy betting codes <span className="live-count">{items.length} submitted</span></h3>
+          <p>Users who entered the active copy betting code.</p>
+        </div>
+        <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
+      </div>
+
+      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
+      {!err && items.length === 0 && <div className="empty-note">No copy betting codes yet.</div>}
+
+      {items.length > 0 && (
+        <div className="admin-table-wrap">
+          <table className="admin-table">
+            <thead>
+              <tr>
+                <th>User</th>
+                <th>Email</th>
+                <th>Code</th>
+                <th>When</th>
+                <th></th>
+              </tr>
+            </thead>
+            <tbody>
+              {items.slice(0, 20).map((item) => (
+                <tr key={item.id}>
+                  <td><b>{item.userName || "Player"}</b></td>
+                  <td>{item.email || "—"}</td>
+                  <td className="mono">{item.code || "—"}</td>
+                  <td className="mono">{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</td>
+                  <td>
+                    <button className="chip-btn danger" disabled={busyId === item.id} onClick={() => void clear(item.id)}>Clear</button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      )}
+    </section>
   );
 }

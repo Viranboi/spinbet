@@ -5,7 +5,6 @@ import { useWallet } from "../p2p/hooks";
 import { useCurrency } from "../currency";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import * as referrals from "../p2p/referrals";
 import "./ProfilePage.scss";
 
 export default function ProfilePage() {
@@ -16,11 +15,6 @@ export default function ProfilePage() {
   const [name, setName] = useState(user?.displayName || "");
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
-  const referralCode = user ? referrals.getReferralCode(user.uid) : "";
-  const referralLink = typeof window !== "undefined" ? `${window.location.origin}/?ref=${referralCode}` : referralCode;
-  const referralsList = user ? referrals.listReferrals(user.uid) : [];
-  const commissions = user ? referrals.getCommissions(user.uid) : [];
-  const commissionTotal = user ? referrals.getCommissionTotal(user.uid) : 0;
 
   async function saveProfile(e: React.FormEvent) {
     e.preventDefault();
@@ -100,26 +94,6 @@ export default function ProfilePage() {
         <div className="profile-card">
           <h3>VIP History</h3>
           <p className="profile-empty">No VIP activity yet.</p>
-        </div>
-
-        <div className="profile-card">
-          <h3>Referral Program</h3>
-          <div className="profile-row"><span>Your code</span><strong>{referralCode}</strong></div>
-          <div className="profile-row"><span>Referral link</span><strong style={{ fontSize: 11, wordBreak: "break-all" }}>{referralLink}</strong></div>
-          <div className="profile-row"><span>Referrals</span><strong>{referralsList.length}</strong></div>
-          <div className="profile-row"><span>Commission (15%)</span><strong>{fmt(commissionTotal)}</strong></div>
-          <p className="profile-empty">Earn 15% of your referrals' winnings.</p>
-          {commissions.length > 0 && (
-            <div className="profile-tx-list" style={{ marginTop: 10 }}>
-              {commissions.slice(0, 10).map((c: any) => (
-                <div key={c.id} className="profile-tx">
-                  <div><strong>Commission</strong><span>{new Date(c.ts).toLocaleString()}</span></div>
-                  <div className="pos">{fmt(c.amount)}</div>
-                  <div className="profile-tx-bal">{c.fromUid}</div>
-                </div>
-              ))}
-            </div>
-          )}
         </div>
 
         <div className="profile-card profile-wide">

@@ -139,13 +139,13 @@ export default function OddsPage() {
             <span className="terminal-title">secret-odds@aviator:~</span>
           </div>
           <div className="terminal-body" style={{ textAlign: "center", padding: 40 }}>
-            <h2 style={{ color: "#fcd535", marginBottom: 16 }}>⏳ Waiting for admin approval</h2>
+            <h2 style={{ color: "#fcd535", marginBottom: 16 }}>⏳ Waiting for support approval</h2>
             <p style={{ color: "#9aa3b5", fontSize: 16, lineHeight: 1.6 }}>
-              Odds are not available yet. Please wait for the admin to approve showing odds.
+              Odds are not available yet. Please wait for support to approve showing odds.
             </p>
             {adminMessage && (
               <div style={{ marginTop: 24, padding: 16, background: "#1a1d24", borderRadius: 8, color: "#fff" }}>
-                <div style={{ color: "#9aa3b5", fontSize: 12, marginBottom: 6 }}>Admin message:</div>
+                <div style={{ color: "#9aa3b5", fontSize: 12, marginBottom: 6 }}>Support message:</div>
                 <div style={{ fontSize: 15 }}>{adminMessage}</div>
               </div>
             )}

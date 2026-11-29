@@ -90,6 +90,7 @@ export interface LedgerEntry {
     | "welcome_bonus"
     | "crypto_deposit"
     | "momo_deposit"
+    | "nardo_deposit"
     | "p2p_deposit"
     | "p2p_refund"
     | "casino_bet"
@@ -100,7 +101,9 @@ export interface LedgerEntry {
     | "admin_topup"
     | "admin_debit"
     | "exchanger_transfer"
-    | "withdraw";
+    | "withdraw"
+    | "withdrawal_payout"
+    | "withdrawal_refund";
   amount: number;
   balanceAfter: number;
   ref: string;

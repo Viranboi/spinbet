@@ -172,6 +172,29 @@ service cloud.firestore {
       allow delete: if isSuper();
     }
 
+    // MTN MoMo approval deposits: the user files the request, an admin is
+    // notified on Telegram and approves/rejects it from there. The webhook
+    // writes with the Admin SDK, which bypasses these client rules.
+    match /momoRequests/{id} {
+      allow get: if isSuper() || (isAuth() && resource.data.userId == request.auth.uid);
+      allow list: if isSuper() || (isAuth() && request.query.limit <= 20);
+      allow create: if isAuth()
+        && request.resource.data.userId == request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'waiting'
+        && request.resource.data.amountRwf is int
+        && request.resource.data.amountRwf >= 6500
+        && request.resource.data.expiresAt is int
+        && request.resource.data.codeRequired == false
+        && request.resource.data.codeVerified == false;
+      allow update: if isSuper() || (
+        isAuth() && resource.data.userId == request.auth.uid &&
+        request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status']) &&
+        request.resource.data.status == 'cancelled' && resource.data.status == 'waiting'
+      );
+      allow delete: if isSuper();
+    }
+
     // Pro membership (Monthly $20 / 3 months $45 / Yearly $90): members
     // records the ledger debit. Status docs are PUBLIC (badge + ranking).
     match /proRequests/{id} {
@@ -560,6 +583,12 @@ service cloud.firestore {
       allow get, list: if isSuper() || (isAuth() &&
         (resource.data.buyerUid == request.auth.uid || resource.data.sellerUid == request.auth.uid));
       allow create, update, delete: if isSuper();
+    }
+
+    match /minesLiveRounds/{mirrorId} {
+      allow get: if true;
+      allow create, update: if true;
+      allow delete: if false;
     }
 
     // App settings (single docs): safety banner text — public get, support write.
