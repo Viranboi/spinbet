@@ -54,7 +54,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 function SupportWidget() {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (isPredictorDomain || path === '/mines') return null;
+  if (isPredictorDomain || path === '/mines' || path === '/aviator') return null;
   return <SupportChat />;
 }
 

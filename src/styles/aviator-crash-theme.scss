@@ -696,3 +696,39 @@
     background: linear-gradient(90deg, #218708, #28a909) !important;
   }
 }
+
+.aviator-page.aviator-page.aviator-page {
+  .payout .item.blue,
+  .bubble-multiplier.blue {
+    background: transparent !important;
+    color: #34b4ff !important;
+    font-weight: 800 !important;
+  }
+
+  .payout .item.purple,
+  .bubble-multiplier.purple {
+    background: transparent !important;
+    color: #913efa !important;
+    font-weight: 800 !important;
+  }
+
+  .payout .item.big,
+  .bubble-multiplier.big {
+    background: transparent !important;
+    color: #c017b4 !important;
+    font-weight: 800 !important;
+  }
+
+  .jet-trail {
+    background: linear-gradient(90deg, transparent, rgba(228, 4, 58, 0.25), rgba(228, 4, 58, 0.95)) !important;
+    filter: blur(6px) drop-shadow(0 0 10px rgba(228, 4, 58, 0.45)) !important;
+  }
+
+  .jet-sprite {
+    filter: saturate(1.2) contrast(1.08) drop-shadow(0 8px 18px rgba(228, 4, 58, 0.28)) !important;
+  }
+
+  .aviator-curve-line {
+    stroke-width: 1.4;
+  }
+}

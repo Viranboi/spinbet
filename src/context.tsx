@@ -581,6 +581,8 @@ export const Provider = ({ children }: any) => {
         await delay(flightMs);
         if (!gameActiveRef.current || cancelled) break;
 
+        setHistory((prev) => [crashPoint, ...prev.filter((v) => v !== crashPoint)].slice(0, 80));
+
         setGameState({
           GameState: "GAMEEND",
           currentNum: crashPoint,

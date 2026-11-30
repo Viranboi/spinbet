@@ -334,3 +334,27 @@ body {
     font-size: 11px;
   }
 }
+.aviator-curve {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 1;
+}
+
+.aviator-curve-fill {
+  fill: url(#aviRedFill);
+  opacity: 0.9;
+}
+
+.aviator-curve-line {
+  fill: none;
+  stroke: url(#aviRedLine);
+  stroke-width: 1.2;
+  filter: drop-shadow(0 0 8px rgba(228, 4, 58, 0.65));
+}
+
+.jet-flight {
+  z-index: 3;
+}

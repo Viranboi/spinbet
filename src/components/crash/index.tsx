@@ -61,14 +61,15 @@ export default function WebGLStarter() {
         const elapsedSec = (Date.now() - startTime) / 1000;
         const p = Math.max(0, Math.min(1, (elapsedSec * 1000) / flightMs));
         const currentMult = Math.max(1, Math.pow(Math.max(1, crash), p));
-        const ease = 1 - Math.pow(1 - p, 2);
-        const x = -stageW * 0.18 + ease * stageW * 1.08;
-        const y = stageH * 0.58 - ease * stageH * 0.42;
+        const wobble = Math.sin(elapsedSec * 3.2) * stageH * 0.022;
+        const x = stageW * 0.16 + p * stageW * 0.34;
+        const y = stageH * 0.62 - p * stageH * 0.22 + wobble;
+        const rot = -10 - p * 8 + Math.sin(elapsedSec * 3.2) * 3;
         if (jetRef.current) {
           jetRef.current.style.opacity = "1";
-          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${-18 + ease * 8}deg) scale(${0.74 + ease * 0.34})`;
+          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${0.88 + p * 0.08})`;
         }
-        if (trailRef.current) trailRef.current.style.opacity = String(0.25 + ease * 0.75);
+        if (trailRef.current) trailRef.current.style.opacity = String(0.45 + p * 0.45);
 
         const drop = Math.floor((currentMult - 1) * 800);
         setLivePlayers(Math.min(5000, Math.max(800, basePlayers.current - drop)));
@@ -133,6 +134,21 @@ export default function WebGLStarter() {
   return (
     <div className="crash-container" ref={containerRef}>
       <div className="canvas">
+        <svg className="aviator-curve" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <defs>
+            <linearGradient id="aviRedLine" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%" stopColor="rgba(228,4,58,0)" />
+              <stop offset="35%" stopColor="rgba(228,4,58,0.65)" />
+              <stop offset="100%" stopColor="rgba(228,4,58,1)" />
+            </linearGradient>
+            <linearGradient id="aviRedFill" x1="0%" y1="0%" x2="0%" y2="100%">
+              <stop offset="0%" stopColor="rgba(228,4,58,0.28)" />
+              <stop offset="100%" stopColor="rgba(228,4,58,0)" />
+            </linearGradient>
+          </defs>
+          <path className="aviator-curve-fill" d="M 8 86 C 28 84, 42 74, 54 58 C 64 46, 74 36, 92 22 L 92 86 Z" />
+          <path className="aviator-curve-line" d="M 8 86 C 28 84, 42 74, 54 58 C 64 46, 74 36, 92 22" />
+        </svg>
         <div ref={jetRef} className="jet-flight">
           <div ref={trailRef} className="jet-trail" />
           <div className="jet-sprite" aria-hidden="true" />
