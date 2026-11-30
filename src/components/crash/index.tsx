@@ -123,6 +123,9 @@ export default function WebGLStarter() {
       fadeOutMusic(250);
       if (!lastCrashRef.current) {
         lastCrashRef.current = true;
+        const canvas = containerRef.current?.querySelector(".canvas");
+        canvas?.classList.add("crash-shake");
+        setTimeout(() => canvas?.classList.remove("crash-shake"), 300);
         setTimeout(() => playCrashSound(), 100);
       }
       } else if (GameState === "BET") {
@@ -189,6 +192,7 @@ export default function WebGLStarter() {
         <div className={`crash-burst ${GameState === "GAMEEND" ? "show" : ""}`}>
           <span className="burst-ring" />
           <span className="burst-core" />
+          <span className="burst-particle p1" /><span className="burst-particle p2" /><span className="burst-particle p3" /><span className="burst-particle p4" />
         </div>
       </div>
       <div className="crash-live-strip">

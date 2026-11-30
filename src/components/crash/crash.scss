@@ -358,3 +358,22 @@ body {
 .jet-flight {
   z-index: 3;
 }
+
+.crash-burst .burst-particle {
+  position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%;
+  background: #ff5a6a; opacity: 0;
+}
+.crash-burst.show .burst-particle { animation: burstParticle 700ms ease-out forwards; }
+.crash-burst.show .p1 { --dx: -45px; --dy: -35px; animation-delay: 0ms; }
+.crash-burst.show .p2 { --dx: 50px; --dy: -28px; animation-delay: 40ms; background:#ffc1c8; }
+.crash-burst.show .p3 { --dx: -35px; --dy: 40px; animation-delay: 70ms; }
+.crash-burst.show .p4 { --dx: 42px; --dy: 38px; animation-delay: 30ms; background:#fff; }
+@keyframes burstParticle {
+  0% { opacity: 1; transform: translate(-50%,-50%) scale(1); }
+  100% { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(0.3); }
+}
+.canvas.crash-shake { animation: crashShake 280ms linear; }
+@keyframes crashShake {
+  0%,100% { transform: translate(0,0); } 20% { transform: translate(-3px,2px); } 40% { transform: translate(3px,-2px); }
+  60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); }
+}
