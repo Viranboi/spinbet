@@ -6,7 +6,7 @@ import aviatorLogo from "../assets/images/aviator-logo.svg";
 import { useCurrency } from "../currency";
 import CurrencySelect from "./CurrencySelect";
 
-export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }) {
+export default function Header({ onCasinoClick, title = "SkyLift" }: { onCasinoClick?: () => void; title?: string }) {
   const { state, responsibleGaming, updateResponsibleGaming } = React.useContext(Context)
   const { num, symbol } = useCurrency();
 
@@ -92,7 +92,11 @@ export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }
       <div className="header avi-subbar flex-none items-center" style={{ top: "40px" }}>
         <div className="header-container header-soft-dark" style={{ padding: "0 12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <img src={aviatorLogo} alt="SkyLift" style={{ height: "28px" }} />
+            {title === "SkyLift" ? (
+              <img src={aviatorLogo} alt="SkyLift" style={{ height: "28px" }} />
+            ) : (
+              <span className="variant-brand">{title}</span>
+            )}
           </div>
 
           <div className="second-block" style={{ gap: "10px" }}>

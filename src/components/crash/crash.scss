@@ -352,7 +352,7 @@ body {
   fill: none;
   stroke: url(#aviRedLine);
   stroke-width: 1.2;
-  filter: drop-shadow(0 0 8px rgba(228, 4, 58, 0.65));
+  filter: drop-shadow(0 0 8px rgba(var(--av-accent-rgb), 0.65));
 }
 
 .jet-flight {
@@ -361,11 +361,11 @@ body {
 
 .crash-burst .burst-particle {
   position: absolute; left: 50%; top: 50%; width: 6px; height: 6px; border-radius: 50%;
-  background: #ff5a6a; opacity: 0;
+  background: var(--av-accent-light); opacity: 0;
 }
 .crash-burst.show .burst-particle { animation: burstParticle 700ms ease-out forwards; }
 .crash-burst.show .p1 { --dx: -45px; --dy: -35px; animation-delay: 0ms; }
-.crash-burst.show .p2 { --dx: 50px; --dy: -28px; animation-delay: 40ms; background:#ffc1c8; }
+.crash-burst.show .p2 { --dx: 50px; --dy: -28px; animation-delay: 40ms; background:var(--av-accent-soft); }
 .crash-burst.show .p3 { --dx: -35px; --dy: 40px; animation-delay: 70ms; }
 .crash-burst.show .p4 { --dx: 42px; --dy: 38px; animation-delay: 30ms; background:#fff; }
 @keyframes burstParticle {
@@ -378,10 +378,10 @@ body {
   60% { transform: translate(-2px,-1px); } 80% { transform: translate(2px,1px); }
 }
 
-.jet-svg-plane { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(228,4,58,0.35)); }
+.jet-svg-plane { width: 100%; height: auto; display: block; filter: drop-shadow(0 10px 18px rgba(var(--av-accent-rgb), 0.35)); }
 .jet-prop { transform-origin: 206px 62px; animation: propSpin 0.08s linear infinite; }
 .jet-prop-glow { animation: propGlow 0.5s ease-in-out infinite alternate; }
 @keyframes propSpin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
 @keyframes propGlow { from { opacity: .35; transform: scale(0.9); } to { opacity: .8; transform: scale(1.15); } }
 .jet-flight { transition: filter 120ms linear; }
-.jet-trail { height: 10px !important; background: linear-gradient(90deg, rgba(228,4,58,0), rgba(228,4,58,.2), rgba(228,4,58,.95)) !important; }
+.jet-trail { height: 10px !important; background: linear-gradient(90deg, rgba(var(--av-accent-rgb), 0), rgba(var(--av-accent-rgb), .2), rgba(var(--av-accent-rgb), .95)) !important; }

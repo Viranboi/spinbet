@@ -2,7 +2,8 @@ import React, { useEffect } from "react";
 // import { useCrashContext } from "../context";
 import { toast } from 'react-toastify';
 import Context, { callCashOut } from "../../context";
-import { playBetSound, playCashoutSound } from "../../sounds";
+import { playBetSound, playCashoutSound, playVariantCue } from "../../sounds";
+import { isSkyLiftVariant } from "../../crashOdds";
 import { useCurrency } from "../../currency";
 
 interface BetProps {
@@ -22,10 +23,20 @@ const Bet = ({ index, add, setAdd }: BetProps) => {
 		GameState,
 		minBet, maxBet,
 		currentTarget,
+		gameVariant,
 		update,
 		updateUserBetState
 	} = context;
 	const [cashOut, setCashOut] = React.useState(2);
+
+	const playCue = (type: "cashout" | "bet") => {
+		if (isSkyLiftVariant(gameVariant)) {
+			if (type === "cashout") playCashoutSound();
+			else playBetSound();
+		} else {
+			playVariantCue(gameVariant, type);
+		}
+	};
 
 	const auto = index === 'f' ? state.userInfo.f.auto : state.userInfo.s.auto
 	const betted = index === 'f' ? fbetted : sbetted
@@ -276,7 +287,7 @@ const Bet = ({ index, add, setAdd }: BetProps) => {
 					</div>
 					<div className="buttons-block">
 						{betted ? GameState === "PLAYING" ?
-						<button className="btn-bet" onClick={() => { playCashoutSound(); callCashOut(currentTarget, index) }}>
+						<button className="btn-bet" onClick={() => { playCue("cashout"); callCashOut(currentTarget, index) }}>
 							<span>
 								<label>CASHOUT</label>
 								<label className="amount">
@@ -293,7 +304,7 @@ const Bet = ({ index, add, setAdd }: BetProps) => {
 									update({ ...state, [`${index}autoCound`]: 0, userInfo: { ...state.userInfo, [index]: { ...state.userInfo[index], auto: false } } })
 								}}><label>CANCEL</label></button>
 							</> :
-						<button onClick={() => { playBetSound(); onBetClick(true); }} className="btn-success">
+						<button onClick={() => { playCue("bet"); onBetClick(true); }} className="btn-success">
 							<span>
 								<label>BET</label>
 								<label className="amount">

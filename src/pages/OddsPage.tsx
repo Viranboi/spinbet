@@ -1,4 +1,5 @@
 import React from "react";
+import { useLocation } from "react-router-dom";
 import "./OddsPage.scss";
 import { getUpcomingOdds } from "../upcomingOdds";
 import { db } from "../firebase";
@@ -34,6 +35,8 @@ interface LogEntry {
 let logId = 0;
 
 export default function OddsPage() {
+  const { pathname } = useLocation();
+  const [variantBlocked, setVariantBlocked] = React.useState(false);
   const [finished, setFinished] = React.useState<number | null>(loadLast);
   const [currentOdd, setCurrentOdd] = React.useState<number | null>(null);
   const [nextOdd, setNextOdd] = React.useState<number | null>(null);
@@ -125,6 +128,39 @@ export default function OddsPage() {
   React.useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [logs]);
+
+  React.useEffect(() => {
+    if (pathname.startsWith("/skylift")) return;
+    try {
+      const last = sessionStorage.getItem("letsbet_last_crash_game");
+      if (last && last !== "skylift") setVariantBlocked(true);
+    } catch {
+      /* ignore */
+    }
+  }, [pathname]);
+
+  if (variantBlocked) {
+    return (
+      <div className="terminal-page">
+        <div className="terminal-window">
+          <div className="terminal-titlebar">
+            <div className="terminal-dots">
+              <span className="dot red" />
+              <span className="dot yellow" />
+              <span className="dot green" />
+            </div>
+            <span className="terminal-title">secret-odds@skylift:~</span>
+          </div>
+          <div className="terminal-body" style={{ textAlign: "center", padding: 40 }}>
+            <h2 style={{ color: "#fcd535", marginBottom: 16 }}>SkyLift only</h2>
+            <p style={{ color: "#9aa3b5", fontSize: 16, lineHeight: 1.6 }}>
+              Secret odds are available for SkyLift only. Other games run locally on your device.
+            </p>
+          </div>
+        </div>
+      </div>
+    );
+  }
 
   if (!allowed) {
     return (

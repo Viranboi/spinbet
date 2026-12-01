@@ -2,7 +2,8 @@
 import React from "react";
 import "./crash.scss";
 import Context from "../../context";
-import { playCrashSound, playWaitingTick, startRoundMusic, fadeOutMusic } from "../../sounds";
+import { playCrashSound, playWaitingTick, startRoundMusic, fadeOutMusic, playVariantCue } from "../../sounds";
+import { isSkyLiftVariant } from "../../crashOdds";
 
 let currentFlag = 0;
 
@@ -21,7 +22,7 @@ function buildFlightPath(w: number, h: number, p: number) {
 }
 
 export default function WebGLStarter() {
-  const { GameState, currentNum, time, unityState, myUnityContext, setCurrentTarget } =
+  const { GameState, currentNum, time, unityState, myUnityContext, setCurrentTarget, gameVariant } =
     React.useContext(Context);
   const [target, setTarget] = React.useState(1);
   const [waiting, setWaiting] = React.useState(0);
@@ -58,7 +59,11 @@ export default function WebGLStarter() {
 
       if (!musicStartedRef.current) {
         musicStartedRef.current = true;
-        startRoundMusic();
+        if (isSkyLiftVariant(gameVariant)) {
+          startRoundMusic();
+        } else {
+          playVariantCue(gameVariant, "takeoff");
+        }
         basePlayers.current = Math.floor(Math.random() * 1500) + 3500;
         setLivePlayers(Math.min(5000, basePlayers.current));
       }
@@ -120,13 +125,21 @@ export default function WebGLStarter() {
       setCurrentTarget(currentNum);
       setTarget(currentNum);
       musicStartedRef.current = false;
-      fadeOutMusic(250);
+      if (isSkyLiftVariant(gameVariant)) {
+        fadeOutMusic(250);
+      }
       if (!lastCrashRef.current) {
         lastCrashRef.current = true;
         const canvas = containerRef.current?.querySelector(".canvas");
         canvas?.classList.add("crash-shake");
         setTimeout(() => canvas?.classList.remove("crash-shake"), 300);
-        setTimeout(() => playCrashSound(), 100);
+        setTimeout(() => {
+          if (isSkyLiftVariant(gameVariant)) {
+            playCrashSound();
+          } else {
+            playVariantCue(gameVariant, "crash");
+          }
+        }, 100);
       }
       } else if (GameState === "BET") {
       roundStartRef.current = null;
@@ -173,13 +186,13 @@ export default function WebGLStarter() {
         <svg className="aviator-curve" viewBox="0 0 1000 600" preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id="aviRedLine" x1="0%" y1="0%" x2="100%" y2="0%">
-              <stop offset="0%" stopColor="rgba(228,4,58,0)" />
-              <stop offset="35%" stopColor="rgba(228,4,58,0.7)" />
-              <stop offset="100%" stopColor="rgba(228,4,58,1)" />
+              <stop offset="0%" style={{ stopColor: "rgba(var(--av-accent-rgb), 0)" }} />
+              <stop offset="35%" style={{ stopColor: "rgba(var(--av-accent-rgb), 0.7)" }} />
+              <stop offset="100%" style={{ stopColor: "rgba(var(--av-accent-rgb), 1)" }} />
             </linearGradient>
             <linearGradient id="aviRedFill" x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor="rgba(228,4,58,0.32)" />
-              <stop offset="100%" stopColor="rgba(228,4,58,0)" />
+              <stop offset="0%" style={{ stopColor: "rgba(var(--av-accent-rgb), 0.32)" }} />
+              <stop offset="100%" style={{ stopColor: "rgba(var(--av-accent-rgb), 0)" }} />
             </linearGradient>
           </defs>
           <path className="aviator-curve-fill" d="M 60 504 C 180 500, 280 460, 360 410 C 440 360, 520 290, 580 240 L 580 504 Z" />
@@ -190,29 +203,29 @@ export default function WebGLStarter() {
           <svg className="jet-svg-plane" viewBox="0 0 220 120" aria-hidden="true">
             <defs>
               <linearGradient id="jetBody" x1="0%" y1="0%" x2="100%" y2="100%">
-                <stop offset="0%" stopColor="#ff4d6d" />
-                <stop offset="55%" stopColor="#e3063a" />
-                <stop offset="100%" stopColor="#8f001f" />
+                <stop offset="0%" style={{ stopColor: "var(--av-accent-light)" }} />
+                <stop offset="55%" style={{ stopColor: "var(--av-accent)" }} />
+                <stop offset="100%" style={{ stopColor: "var(--av-accent-dark)" }} />
               </linearGradient>
               <linearGradient id="jetWing" x1="0%" y1="0%" x2="0%" y2="100%">
-                <stop offset="0%" stopColor="#ff6b81" />
-                <stop offset="100%" stopColor="#b7002a" />
+                <stop offset="0%" style={{ stopColor: "var(--av-accent-2)" }} />
+                <stop offset="100%" style={{ stopColor: "var(--av-accent-2-dark)" }} />
               </linearGradient>
             </defs>
-            <ellipse className="jet-prop-glow" cx="206" cy="62" rx="11" ry="11" fill="rgba(255,120,140,0.35)" />
+            <ellipse className="jet-prop-glow" cx="206" cy="62" rx="11" ry="11" style={{ fill: "rgba(var(--av-soft-rgb), 0.35)" }} />
             <g className="jet-prop">
-              <rect x="203" y="48" width="6" height="28" rx="3" fill="#ffe3e8" />
-              <rect x="192" y="59" width="28" height="6" rx="3" fill="#ffe3e8" />
+              <rect x="203" y="48" width="6" height="28" rx="3" style={{ fill: "var(--av-prop)" }} />
+              <rect x="192" y="59" width="28" height="6" rx="3" style={{ fill: "var(--av-prop)" }} />
               <circle cx="206" cy="62" r="4" fill="#fff" />
             </g>
             <path d="M34 74 L86 58 L126 40 L150 46 L118 64 L156 72 L138 86 L98 80 Z" fill="url(#jetWing)" />
             <path d="M20 62 C34 52,58 47,96 47 L154 47 C175 47,191 53,201 62 C191 71,175 77,154 77 L96 77 C58 77,34 72,20 62 Z" fill="url(#jetBody)" />
             <path d="M96 50 L144 50 C164 50,178 54,186 62 C178 70,164 74,144 74 L96 74 Z" fill="rgba(255,255,255,0.08)" />
-            <path d="M44 57 L26 44 L40 44 L66 57 Z" fill="#c70030" />
-            <path d="M44 67 L26 80 L40 80 L66 67 Z" fill="#a80028" />
+            <path d="M44 57 L26 44 L40 44 L66 57 Z" style={{ fill: "var(--av-accent)" }} />
+            <path d="M44 67 L26 80 L40 80 L66 67 Z" style={{ fill: "var(--av-accent-dark)" }} />
             <rect x="84" y="55" width="24" height="14" rx="4" fill="#2a0b14" opacity="0.45" />
             <rect x="113" y="56" width="18" height="12" rx="3" fill="#2a0b14" opacity="0.35" />
-            <path d="M164 54 L188 62 L164 70 Z" fill="#ffd7de" opacity="0.9" />
+            <path d="M164 54 L188 62 L164 70 Z" style={{ fill: "var(--av-accent-soft)" }} opacity="0.9" />
           </svg>
         </div>
         <div className={`crash-burst ${GameState === "GAMEEND" ? "show" : ""}`}>

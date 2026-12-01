@@ -6,6 +6,7 @@ import { Menu as MenuIcon, Search } from "lucide-react";
 import Header from "../components/qwin/Header";
 import { openSupportChat } from "../components/SupportChat";
 import { CASINO_GAMES, type CasinoGame } from "./casinoGames";
+import { CRASH_VARIANTS } from "../crashOdds";
 import { SportsDataService, type SportMatch } from "../sports/sportsData";
 import "./HomePage.scss";
 import "./SportsPage.scss";
@@ -106,6 +107,12 @@ export default function HomePage() {
 
   function play(g: CasinoGame) {
     if (g.id === "aviator") { goSkyLift(); return; }
+    const variant = CRASH_VARIANTS.find((v) => v.id === g.id);
+    if (variant) {
+      if (!user) { openAuth("register"); return; }
+      navigate(variant.route);
+      return;
+    }
     if (g.id === "mines") { navigate("/mines"); return; }
     if (["aviator-pixi","telegram-crash","aviator-socket","crash-example","igaming-crash"].includes(g.id)) {
       navigate(`/casino?play=${g.id}`);

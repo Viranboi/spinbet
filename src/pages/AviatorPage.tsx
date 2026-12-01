@@ -6,6 +6,7 @@ import Header from "../components/header";
 import BetsUsers from "../components/bet-users";
 import Main from "../components/Main";
 import Context from "../context";
+import { getCrashVariant } from "../crashOdds";
 import { useAuth } from "../auth/AuthContext";
 import { useBlocked } from "../p2p/hooks";
 import { useNavigate } from "react-router-dom";
@@ -58,7 +59,7 @@ function BlockedConnection() {
   );
 }
 
-function SkyLiftGame() {
+function SkyLiftGame({ gameName }: { gameName: string }) {
   const { unityLoading, rechargeState, currentProgress } =
     React.useContext(Context);
 
@@ -86,7 +87,7 @@ function SkyLiftGame() {
           </div>
         </div>
       )}
-      <Header />
+      <Header title={gameName} />
       <div className="game-container">
         <BetsUsers />
         <Main />
@@ -95,17 +96,28 @@ function SkyLiftGame() {
   );
 }
 
-export default function SkyLiftPage() {
+export default function SkyLiftPage({ variant = "skylift" }: { variant?: string }) {
+  const variantInfo = getCrashVariant(variant);
+  const gameName = variantInfo?.name || "SkyLift";
+
+  React.useEffect(() => {
+    try {
+      sessionStorage.setItem("letsbet_last_crash_game", variant);
+    } catch {
+      /* ignore */
+    }
+  }, [variant]);
+
   return (
-    <div className="aviator-page">
-      <Provider>
-        <SkyLiftGate />
+    <div className={`aviator-page theme-${variant}`}>
+      <Provider variant={variant}>
+        <SkyLiftGate gameName={gameName} />
       </Provider>
     </div>
   );
 }
 
-function SkyLiftGate() {
+function SkyLiftGate({ gameName }: { gameName: string }) {
   const { user } = useAuth();
   const navigate = useNavigate();
   const locked = useBlocked();
@@ -113,12 +125,12 @@ function SkyLiftGate() {
   if (!user) {
     return (
       <div className="main-container">
-        <Header />
+        <Header title={gameName} />
         <div className="game-container" style={{ justifyContent: "center", alignItems: "center" }}>
           <div style={{ background: "#1a1d24", padding: 32, borderRadius: 12, textAlign: "center", color: "#fff", maxWidth: 360 }}>
             <div style={{ fontSize: 48, marginBottom: 12 }}>✈️</div>
             <h3 style={{ marginBottom: 8 }}>Login required</h3>
-            <p style={{ color: "#9aa3b5", marginBottom: 16 }}>Create an account or log in to play SkyLift.</p>
+            <p style={{ color: "#9aa3b5", marginBottom: 16 }}>Create an account or log in to play {gameName}.</p>
             <button onClick={() => navigate("/casino")} style={{ padding: "10px 20px", borderRadius: 8, border: 0, background: "#333", color: "#fff", cursor: "pointer" }}>Browse Casino</button>
           </div>
         </div>
@@ -131,5 +143,5 @@ function SkyLiftGate() {
     (!!user?.email &&
       BLOCKED_AVIATOR_EMAILS.includes(user.email.toLowerCase()));
   if (blocked) return <BlockedConnection />;
-  return <SkyLiftGame />;
+  return <SkyLiftGame gameName={gameName} />;
 }

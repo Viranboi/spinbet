@@ -188,6 +188,101 @@ export function playWaitingTick(elapsed: number) {
   } catch (e) {}
 }
 
+export type VariantCue = "takeoff" | "bet" | "cashout" | "crash";
+
+export function playVariantCue(variant: string, cue: VariantCue) {
+  try {
+    const ctx = getCtx();
+    const seed = Array.from(variant).reduce((acc, c) => (acc * 31 + c.charCodeAt(0)) >>> 0, 7);
+    const waves: OscillatorType[] = ["sine", "triangle", "square", "sawtooth"];
+    const wave = waves[seed % waves.length];
+    const base = 220 + (seed % 260);
+    const t = ctx.currentTime;
+
+    if (cue === "takeoff") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(base, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 3, t + 0.55);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.09, t + 0.08);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.6);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.6);
+      return;
+    }
+
+    if (cue === "bet") {
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = wave;
+      osc.frequency.setValueAtTime(base * 1.5, t);
+      osc.frequency.exponentialRampToValueAtTime(base * 2.2, t + 0.12);
+      gain.gain.setValueAtTime(0.001, t);
+      gain.gain.linearRampToValueAtTime(0.08, t + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start(t);
+      osc.stop(t + 0.16);
+      return;
+    }
+
+    if (cue === "cashout") {
+      [1, 1.25, 1.5, 2].forEach((mult, i) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = wave;
+        osc.frequency.setValueAtTime(base * mult, t + i * 0.07);
+        gain.gain.setValueAtTime(0.001, t + i * 0.07);
+        gain.gain.linearRampToValueAtTime(0.1, t + i * 0.07 + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + i * 0.07 + 0.28);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(t + i * 0.07);
+        osc.stop(t + i * 0.07 + 0.28);
+      });
+      return;
+    }
+
+    const bufferSize = Math.floor(ctx.sampleRate * 0.5);
+    const buffer = ctx.createBuffer(1, bufferSize, ctx.sampleRate);
+    const data = buffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      data[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / bufferSize, 2);
+    }
+    const noise = ctx.createBufferSource();
+    noise.buffer = buffer;
+    const filter = ctx.createBiquadFilter();
+    filter.type = "lowpass";
+    filter.frequency.setValueAtTime(1400, t);
+    filter.frequency.exponentialRampToValueAtTime(120, t + 0.45);
+    const noiseGain = ctx.createGain();
+    noiseGain.gain.setValueAtTime(0.18, t);
+    noiseGain.gain.exponentialRampToValueAtTime(0.001, t + 0.45);
+    noise.connect(filter);
+    filter.connect(noiseGain);
+    noiseGain.connect(ctx.destination);
+    noise.start(t);
+    noise.stop(t + 0.5);
+
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    osc.type = wave;
+    osc.frequency.setValueAtTime(base, t);
+    osc.frequency.exponentialRampToValueAtTime(45, t + 0.5);
+    gain.gain.setValueAtTime(0.18, t);
+    gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+    osc.connect(gain);
+    gain.connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + 0.5);
+  } catch (e) {}
+}
+
 export function playGemSound() {
   try {
     const ctx = getCtx();

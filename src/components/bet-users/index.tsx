@@ -3,6 +3,7 @@ import AllData from "./all-data";
 import MyBets from "./my-bets";
 import TopHistory from "./top-history";
 import Context, { BettedUserType } from "../../context";
+import { isSkyLiftVariant } from "../../crashOdds";
 
 export default function BetsUsers() {
   const { previousHand, bettedUsers, getMyBets, totalBets, totalCashout, watcherCount } = React.useContext(Context);
@@ -91,8 +92,12 @@ export default function BetsUsers() {
                   <div style={{ color: "#8be35d", fontWeight: 700, fontSize: "16px" }}>{Number(selectedRound.crashPoint).toFixed(2)}x</div>
                 </div>
                 <div style={{ marginBottom: "12px" }}>
-                  <div style={{ color: "#9ea0a3", marginBottom: "4px" }}>Server Seed (hashed)</div>
-                  <div style={{ color: "#fff", fontFamily: "monospace", wordBreak: "break-all", background: "#101112", padding: "8px", borderRadius: "6px" }}>{selectedRound.hash || "N/A"}</div>
+                  <div style={{ color: "#9ea0a3", marginBottom: "4px" }}>
+                    {isSkyLiftVariant(selectedRound.variant) ? "Server Seed (hashed)" : "Device Seed (local mode)"}
+                  </div>
+                  <div style={{ color: "#fff", fontFamily: "monospace", wordBreak: "break-all", background: "#101112", padding: "8px", borderRadius: "6px" }}>
+                    {isSkyLiftVariant(selectedRound.variant) ? selectedRound.hash || "N/A" : selectedRound.serverSeed}
+                  </div>
                 </div>
                 <div style={{ marginBottom: "12px" }}>
                   <div style={{ color: "#9ea0a3", marginBottom: "4px" }}>Client Seed</div>
@@ -109,10 +114,21 @@ export default function BetsUsers() {
                 <div style={{ background: "#101112", padding: "12px", borderRadius: "8px", border: "1px solid #303236" }}>
                   <div style={{ color: "#9ea0a3", fontSize: "11px", marginBottom: "6px" }}>How to verify:</div>
                   <ol style={{ margin: 0, paddingLeft: "16px", color: "#bbbfc5", fontSize: "11px", lineHeight: "1.6" }}>
-                    <li>Use the server seed, client seed, and nonce</li>
-                    <li>Compute HMAC-SHA256(server_seed, client_seed:nonce)</li>
-                    <li>Take first 8 hex chars, convert to int, divide by 0xFFFFFFFF</li>
-                    <li>Result h: crash point = 0.97 / h</li>
+                    {isSkyLiftVariant(selectedRound.variant) ? (
+                      <>
+                        <li>Use the server seed, client seed, and nonce</li>
+                        <li>Compute HMAC-SHA256(server_seed, client_seed:nonce)</li>
+                        <li>Take first 8 hex chars, convert to int, divide by 0xFFFFFFFF</li>
+                        <li>Result h: crash point = 0.97 / h</li>
+                      </>
+                    ) : (
+                      <>
+                        <li>This game runs locally on your device, no server call</li>
+                        <li>Compute HMAC-SHA256(device_seed, game_salt:nonce)</li>
+                        <li>Take first 8 hex chars, convert to int, divide by 0xFFFFFFFF</li>
+                        <li>Result h: crash point = 0.97 / h</li>
+                      </>
+                    )}
                   </ol>
                 </div>
               </div>

@@ -1,0 +1,62 @@
+.variant-brand {
+  color: var(--av-accent-light);
+  font-size: 22px;
+  font-weight: 900;
+  font-style: italic;
+  letter-spacing: -0.5px;
+  text-shadow: 0 0 16px rgba(var(--av-accent-rgb), 0.55);
+}
+
+@mixin aviator-variant($name, $accent, $light, $dark, $accent2, $accent2dark, $soft, $rgb, $prop) {
+  .aviator-page.aviator-page.aviator-page.theme-#{$name} {
+    --av-accent: #{$accent};
+    --av-accent-light: #{$light};
+    --av-accent-dark: #{$dark};
+    --av-accent-2: #{$accent2};
+    --av-accent-2-dark: #{$accent2dark};
+    --av-accent-soft: #{$soft};
+    --av-accent-rgb: #{$rgb};
+    --av-soft-rgb: #{$rgb};
+    --av-prop: #{$prop};
+
+    background:
+      radial-gradient(circle at 18% 12%, rgba(var(--av-accent-rgb),0.14), transparent 28%),
+      radial-gradient(circle at 84% 8%, rgba(var(--av-accent-rgb),0.1), transparent 26%),
+      linear-gradient(180deg, #141516 0%, #0b0d11 100%);
+
+    .variant-brand {
+      color: #{$light};
+      text-shadow: 0 0 16px rgba(var(--av-accent-rgb),0.6);
+    }
+
+    .btn-success,
+    .btn-bet {
+      background: linear-gradient(180deg, #{$light}, #{$accent}) !important;
+      box-shadow: 0 0 20px rgba(var(--av-accent-rgb),0.3) !important;
+    }
+
+    .btn-danger {
+      border-color: #{$accent} !important;
+    }
+
+    .waiting-bar {
+      background: linear-gradient(90deg, #{$accent}, #{$light}) !important;
+    }
+
+    .flew-away {
+      color: #{$light} !important;
+      text-shadow: 0 0 20px rgba(var(--av-accent-rgb),0.7) !important;
+    }
+  }
+}
+
+@include aviator-variant("redline", #ff3d00, #ff8a00, #8a1500, #ff6a00, #b23a00, #ffd9c2, (255, 61, 0), #fff1e6);
+@include aviator-variant("afterburn", #ff2d95, #ff7a00, #7a003c, #ff4fb3, #a5005e, #ffe0f2, (255, 45, 149), #fff0f8);
+@include aviator-variant("skyflare", #00d4ff, #60a5fa, #003a6b, #7dd3fc, #0369a1, #d9f4ff, (0, 212, 255), #f0fbff);
+@include aviator-variant("updraft", #39ff14, #10b981, #064e3b, #86efac, #047857, #e6ffe0, (57, 255, 20), #f2fff0);
+@include aviator-variant("cloudrush", #60a5fa, #2563eb, #1e3a8a, #93c5fd, #1d4ed8, #e6f0ff, (96, 165, 250), #f5f9ff);
+@include aviator-variant("aerorise", #a855f7, #ec4899, #4c1d95, #c084fc, #7e22ce, #f5e8ff, (168, 85, 247), #fbf4ff);
+@include aviator-variant("turbo-climb", #ffd400, #ff8c00, #8a5a00, #ffe66d, #b45309, #fff8d6, (255, 212, 0), #fffdf0);
+@include aviator-variant("crimson-fly", #ff1744, #ff5c7a, #5c0011, #ff5c7a, #9f000f, #ffe0e6, (255, 23, 68), #fff0f3);
+@include aviator-variant("altitude-x", #8b5cf6, #a5b4fc, #312e81, #a5b4fc, #4338ca, #ecebff, (139, 92, 246), #f7f6ff);
+@include aviator-variant("windrider", #14b8a6, #5eead4, #064e3b, #5eead4, #0f766e, #dcfff8, (20, 184, 166), #f0fffb);

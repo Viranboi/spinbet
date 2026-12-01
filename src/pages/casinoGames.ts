@@ -1,3 +1,5 @@
+import { CRASH_VARIANTS } from "../crashOdds";
+
 export interface CasinoGame {
   id: string;
   name: string;
@@ -34,6 +36,7 @@ export const CASINO_GAMES: CasinoGame[] = [
   G("aviator-pixi", "SkyLift Pixi", "Crash", "BollyGaming", "✈️", 97.0, { new: true }),
   G("telegram-crash", "Telegram Crash", "Crash", "TON Crash", "💎", 97.0, { new: true }),
   G("aviator-socket", "SkyLift Socket", "Crash", "Akash Studio", "🛩️", 97.0),
+  ...CRASH_VARIANTS.map((v) => G(v.id, v.name, "Crash", "Local Device", "✈️", 97.0, { hot: v.id === "redline", new: v.id === "afterburn" })),
   G("crash-example", "Crash Example", "Crash", "Immutal", "📈", 97.0),
   G("igaming-crash", "iGaming Crash", "Crash", "iGaming Sys", "🎲", 97.0, { new: true }),
   G("crash-x", "Crash X", "Crash", "Turbo Games", "🚀", 97.0),

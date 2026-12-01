@@ -18,6 +18,7 @@ import { useWallet } from "../p2p/hooks";
 import { useCurrency } from "../currency";
 import AuthModal from "../auth/AuthModal";
 import { toast } from "react-toastify";
+import { CRASH_VARIANTS } from "../crashOdds";
 import "./CrashGamesPage.scss";
 
 const UNLOCK_THRESHOLD = 10_000;
@@ -33,6 +34,12 @@ interface CrashGame {
 
 const GAMES: CrashGame[] = [
   { id: "aviator", name: "SkyLift", image: "/assets/games/aviator.jpg", category: "crash" },
+  ...CRASH_VARIANTS.map((v) => ({
+    id: v.id,
+    name: v.name,
+    image: `/assets/games/${v.id}.jpg`,
+    category: "crash" as const,
+  })),
   { id: "mines", name: "Mines", image: "/assets/games/mines.jpg", category: "instant" },
 ];
 
@@ -82,6 +89,12 @@ export default function CrashGamesPage() {
     if (g.id === "aviator") {
       if (!user) { setAuthOpen(true); return; }
       navigate("/skylift");
+      return;
+    }
+    const variant = CRASH_VARIANTS.find((v) => v.id === g.id);
+    if (variant) {
+      if (!user) { setAuthOpen(true); return; }
+      navigate(variant.route);
       return;
     }
     if (g.id === "mines") {

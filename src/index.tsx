@@ -11,12 +11,14 @@ import './styles/spinbet-theme.scss';
 import './styles/responsive-fix.scss';
 import './styles/bet365-theme.scss';
 import './styles/aviator-crash-theme.scss';
+import './styles/crash-variants.scss';
 import { AuthProvider } from './auth/AuthContext';
 import { CurrencyProvider } from './currency';
 import Navbar from './components/layout/Navbar';
 import Footer from './components/layout/Footer';
 import SupportChat from './components/SupportChat';
 import { initAudio } from './sounds';
+import { CRASH_VARIANTS, CRASH_VARIANT_ROUTES } from './crashOdds';
 
 const HomePage = React.lazy(() => import('./pages/HomePage'));
 const CasinoPage = React.lazy(() => import('./pages/CasinoPage'));
@@ -54,7 +56,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 function SupportWidget() {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (isPredictorDomain || path === '/mines' || path === '/aviator' || path === '/skylift') return null;
+  if (isPredictorDomain || path === '/mines' || path === '/aviator' || path === '/skylift' || CRASH_VARIANT_ROUTES.includes(path)) return null;
   return <SupportChat />;
 }
 
@@ -68,7 +70,11 @@ createRoot(document.getElementById("root") as HTMLElement).render(
         <Route path="/casino" element={<Layout><CasinoPage /></Layout>} />
         <Route path="/skylift" element={<SkyLiftPage />} />
         <Route path="/aviator" element={<Navigate to="/skylift" replace />} />
+        {CRASH_VARIANTS.map((v) => (
+          <Route key={v.id} path={v.route} element={<SkyLiftPage variant={v.id} />} />
+        ))}
         <Route path="/secret-odds" element={<OddsPage />} />
+        <Route path="/skylift/secret-odds" element={<OddsPage />} />
         <Route path="/promotions" element={<Layout><PromotionsPage /></Layout>} />
         <Route path="/deposit" element={<Layout><DepositPage /></Layout>} />
         <Route path="/withdraw" element={<Layout><WithdrawPage /></Layout>} />

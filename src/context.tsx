@@ -3,6 +3,7 @@ import React, { useEffect } from "react";
 import { toast } from "react-toastify";
 import { generateFakePlayers, generateWatcherCount } from "./gameEngine";
 import { fetchRoundState } from "./upcomingOdds";
+import { buildLocalRoundState, getRoundOdds, isSkyLiftVariant } from "./crashOdds";
 import {
   ensureWallet,
   getBalance,
@@ -74,6 +75,7 @@ export interface ProvablyFairRound {
   hash: string;
   timestamp: number;
   roundId: string;
+  variant?: string;
 }
 
 export interface UserType {
@@ -180,6 +182,7 @@ interface ContextType extends GameBetLimit, UserStatusType, GameStatusType {
   isDemoMode: boolean;
   responsibleGaming: ResponsibleGamingState;
   roundHistory: ProvablyFairRound[];
+  gameVariant: string;
   setCurrentTarget(attrs: Partial<number>);
   update(attrs: Partial<ContextDataType>);
   getMyBets();
@@ -247,7 +250,7 @@ export const callCashOut = (at: number, index: "f" | "s") => {
 let fDecreaseAmount = 0;
 let sDecreaseAmount = 0;
 
-export const Provider = ({ children }: any) => {
+export const Provider = ({ children, variant = "skylift" }: any) => {
   const { fmt, currency, usd } = useCurrency();
   // Ref so the bet effect below doesn't re-run when the display currency changes.
   const fmtRef = React.useRef(fmt);
@@ -483,14 +486,19 @@ export const Provider = ({ children }: any) => {
     gameActiveRef.current = true;
     let cancelled = false;
 
+    const fetchState = () =>
+      isSkyLiftVariant(variant)
+        ? fetchRoundState()
+        : Promise.resolve(buildLocalRoundState(variant));
+
     const waitForRoundStart = async () => {
-      let st = await fetchRoundState();
+      let st = await fetchState();
       const roundMs = st.roundMs || 19000;
       const msIntoRound = st.msIntoPhase || 0;
       if (msIntoRound > 1000) {
         await delay(Math.max(0, roundMs - msIntoRound));
         if (cancelled || !gameActiveRef.current) return null;
-        st = await fetchRoundState();
+        st = await fetchState();
       }
       return st;
     };
@@ -501,10 +509,11 @@ export const Provider = ({ children }: any) => {
         const round = st;
         if (cancelled || !gameActiveRef.current) break;
 
-        if (round.history && round.history.length) setHistory(round.history.slice(0, 80));
+        const odds = await getRoundOdds(round, variant);
+        if (odds.history && odds.history.length) setHistory(odds.history.slice(0, 80));
 
         const nonce = Number.isFinite(round.nonce) ? Number(round.nonce) : round.roundIndex || 0;
-        const crashPoint = round.current;
+        const crashPoint = odds.current;
         const BET_LOCAL_MS = round.betMs || 4000;
         const PLAY_LOCAL_MS = round.playMs || 10000;
         const END_LOCAL_MS = round.endMs || 5000;
@@ -551,6 +560,7 @@ export const Provider = ({ children }: any) => {
             hash: round.hash || "",
             timestamp: Date.now(),
             roundId,
+            variant,
           };
           const updated = [newRound, ...prev];
           if (updated.length > 100) updated.length = 100;
@@ -601,12 +611,12 @@ export const Provider = ({ children }: any) => {
 
         await delay(END_LOCAL_MS);
         if (!gameActiveRef.current || cancelled) break;
-        st = await fetchRoundState();
+        st = await fetchState();
         const nextMs = st.msIntoPhase || 0;
         const nextRoundMs = st.roundMs || 19000;
         if (nextMs >= nextRoundMs - 1000) {
           await delay(Math.max(0, nextRoundMs - nextMs));
-          st = await fetchRoundState();
+          st = await fetchState();
         }
       }
     };
@@ -851,6 +861,7 @@ export const Provider = ({ children }: any) => {
         isDemoMode,
         responsibleGaming,
         roundHistory,
+        gameVariant: variant,
         setCurrentTarget,
         update,
         getMyBets,
