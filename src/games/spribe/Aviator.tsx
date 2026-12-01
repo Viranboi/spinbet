@@ -126,7 +126,7 @@ export default function Aviator({ balance, setBalance }: { balance: number; setB
   const isCrashed = phase === 'crashed';
 
   return (
-    <GameLayout title="Aviator" emoji="✈️" color={COLOR}
+    <GameLayout title="SkyLift" emoji="✈️" color={COLOR}
       sidebar={
         <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
           <Panel>

@@ -136,7 +136,7 @@ export default function OddsPage() {
               <span className="dot yellow" />
               <span className="dot green" />
             </div>
-            <span className="terminal-title">secret-odds@aviator:~</span>
+            <span className="terminal-title">secret-odds@skylift:~</span>
           </div>
           <div className="terminal-body" style={{ textAlign: "center", padding: 40 }}>
             <h2 style={{ color: "#fcd535", marginBottom: 16 }}>⏳ Waiting for support approval</h2>
@@ -178,7 +178,7 @@ export default function OddsPage() {
             <span className="dot yellow" />
             <span className="dot green" />
           </div>
-          <span className="terminal-title">secret-odds@aviator:~</span>
+          <span className="terminal-title">secret-odds@skylift:~</span>
           <div className="terminal-spacer" />
         </div>
 
@@ -255,7 +255,7 @@ export default function OddsPage() {
           </div>
 
           <div className="terminal-cursor">
-            <span className="prompt">root@aviator:~$</span>
+            <span className="prompt">root@skylift:~$</span>
             <span className="cursor-blink">_</span>
           </div>
         </div>

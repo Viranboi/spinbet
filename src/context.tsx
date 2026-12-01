@@ -501,7 +501,7 @@ export const Provider = ({ children }: any) => {
         const round = st;
         if (cancelled || !gameActiveRef.current) break;
 
-        if (round.history && round.history.length) setHistory(round.history);
+        if (round.history && round.history.length) setHistory(round.history.slice(0, 80));
 
         const nonce = Number.isFinite(round.nonce) ? Number(round.nonce) : round.roundIndex || 0;
         const crashPoint = round.current;
@@ -581,7 +581,7 @@ export const Provider = ({ children }: any) => {
         await delay(flightMs);
         if (!gameActiveRef.current || cancelled) break;
 
-        setHistory((prev) => [crashPoint, ...prev.filter((v) => v !== crashPoint)].slice(0, 80));
+        setHistory((prev) => [crashPoint, ...prev].slice(0, 80));
 
         setGameState({
           GameState: "GAMEEND",
@@ -739,7 +739,7 @@ export const Provider = ({ children }: any) => {
           }
         }
         if (s.userInfo.f.betAmount < minBet) {
-          toast.error(`Minimum bet on Aviator is ${fmtRef.current(minBet)}`);
+          toast.error(`Minimum bet on SkyLift is ${fmtRef.current(minBet)}`);
           betStatus.fbetState = false;
           betStatus.fbetted = false;
           setState({ ...s });
@@ -747,7 +747,7 @@ export const Provider = ({ children }: any) => {
           return;
         }
         if (s.userInfo.balance < minBet) {
-          toast.error(`You need at least ${fmtRef.current(minBet)} to play Aviator`);
+          toast.error(`You need at least ${fmtRef.current(minBet)} to play SkyLift`);
           betStatus.fbetState = false;
           betStatus.fbetted = false;
           setState({ ...s });
@@ -789,7 +789,7 @@ export const Provider = ({ children }: any) => {
           }
         }
         if (s.userInfo.s.betAmount < minBet) {
-          toast.error(`Minimum bet on Aviator is ${fmtRef.current(minBet)}`);
+          toast.error(`Minimum bet on SkyLift is ${fmtRef.current(minBet)}`);
           betStatus.sbetState = false;
           betStatus.sbetted = false;
           setState({ ...s });
@@ -797,7 +797,7 @@ export const Provider = ({ children }: any) => {
           return;
         }
         if (s.userInfo.balance < minBet) {
-          toast.error(`You need at least ${fmtRef.current(minBet)} to play Aviator`);
+          toast.error(`You need at least ${fmtRef.current(minBet)} to play SkyLift`);
           betStatus.sbetState = false;
           betStatus.sbetted = false;
           setState({ ...s });

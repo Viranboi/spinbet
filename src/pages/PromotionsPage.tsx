@@ -15,8 +15,8 @@ const PROMOTIONS = [
   },
   {
     id: 2,
-    title: "Aviator Free Spins",
-    desc: "Play 50 free rounds on Aviator every Friday. Min deposit $5,000.",
+    title: "SkyLift Free Spins",
+    desc: "Play 50 free rounds on SkyLift every Friday. Min deposit $5,000.",
     badge: "WEEKLY",
     gradient: "linear-gradient(135deg, #1a0533, #0d1b2a)",
     icon: "✈️",

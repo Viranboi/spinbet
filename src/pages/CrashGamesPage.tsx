@@ -32,7 +32,7 @@ interface CrashGame {
 }
 
 const GAMES: CrashGame[] = [
-  { id: "aviator", name: "Aviator", image: "/assets/games/aviator.jpg", category: "crash" },
+  { id: "aviator", name: "SkyLift", image: "/assets/games/aviator.jpg", category: "crash" },
   { id: "mines", name: "Mines", image: "/assets/games/mines.jpg", category: "instant" },
 ];
 
@@ -81,7 +81,7 @@ export default function CrashGamesPage() {
   function openGame(g: CrashGame) {
     if (g.id === "aviator") {
       if (!user) { setAuthOpen(true); return; }
-      navigate("/aviator");
+      navigate("/skylift");
       return;
     }
     if (g.id === "mines") {

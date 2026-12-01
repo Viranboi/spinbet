@@ -8,7 +8,7 @@ const MAIN_ITEMS = [
   { label: "Sports", image: "/assets/nav/sports.png", path: "/", active: true },
   { label: "Live", image: "/assets/nav/live.png", live: true },
   { label: "Casino", image: "/assets/nav/casino.png", path: "/casino" },
-  { label: "Aviator", image: "/assets/nav/aviator.png", path: "/aviator" },
+  { label: "SkyLift", image: "/assets/nav/aviator.png", path: "/skylift" },
   { label: "Free2Play", image: "/assets/nav/free2play.png" },
   { label: "bet365 Leagues", image: "/assets/nav/leagues.png" },
   { label: "Crash Games", image: "/assets/nav/crash.png", path: "/crash-games" },

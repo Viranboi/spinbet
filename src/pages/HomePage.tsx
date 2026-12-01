@@ -31,7 +31,7 @@ const SIDEBAR: { label: string; icon: string; cat: string }[] = [
 
 const TABS = ["All Games", "Popular", "New Games", "Provider Spotlight", "Crash", "Table Games"];
 
-// Homepage casino shelf: Aviator + Drive It + Mines plus 7 new arrivals (all with real artwork).
+// Homepage casino shelf: SkyLift + Drive It + Mines plus 7 new arrivals (all with real artwork).
 const FEATURED_HOME_IDS = [
   "aviator",
   "aviator-pixi",
@@ -80,7 +80,7 @@ export default function HomePage() {
   const [authOpen, setAuthOpen] = useState(false);
   const [authMode, setAuthMode] = useState<"login" | "register">("register");
   function openAuth(mode: "login" | "register" = "register") { setAuthMode(mode); setAuthOpen(true); }
-  function goAviator() { if (!user) { openAuth("register"); return; } navigate("/aviator"); }
+  function goSkyLift() { if (!user) { openAuth("register"); return; } navigate("/skylift"); }
   const [activeTab, setActiveTab] = useState("All Games");
   const [sideCat, setSideCat] = useState("all");
   const [query, setQuery] = useState("");
@@ -105,7 +105,7 @@ export default function HomePage() {
   );
 
   function play(g: CasinoGame) {
-    if (g.id === "aviator") { goAviator(); return; }
+    if (g.id === "aviator") { goSkyLift(); return; }
     if (g.id === "mines") { navigate("/mines"); return; }
     if (["aviator-pixi","telegram-crash","aviator-socket","crash-example","igaming-crash"].includes(g.id)) {
       navigate(`/casino?play=${g.id}`);
@@ -266,9 +266,9 @@ export default function HomePage() {
               <button onClick={() => navigate("/casino")}>View All</button>
             </div>
             <div className="sb-featured">
-              <button className="sb-feat" style={{ background: "linear-gradient(135deg,#7C3AED,#DB2777)" }} onClick={goAviator}>
+              <button className="sb-feat" style={{ background: "linear-gradient(135deg,#7C3AED,#DB2777)" }} onClick={goSkyLift}>
                 <span className="sb-feat-emoji">✈️</span>
-                <span className="sb-feat-body"><b>Aviator</b><i>Spribe • 97% RTP • Cash out before fly-away</i></span>
+                <span className="sb-feat-body"><b>SkyLift</b><i>Spribe • 97% RTP • Cash out before fly-away</i></span>
                 <span className="sb-feat-cta">PLAY NOW</span>
               </button>
               <button className="sb-feat" style={{ background: "linear-gradient(135deg,#059669,#0EA5E9)" }} onClick={() => navigate("/mines")}>
@@ -283,7 +283,7 @@ export default function HomePage() {
 
       <footer className="sb-footer">
         <span className="sb-f-brand">BET365 © {new Date().getFullYear()}</span>
-        <span>18+ Play responsibly. Aviator &amp; Mines — provably fair.</span>
+        <span>18+ Play responsibly. SkyLift &amp; Mines — provably fair.</span>
       </footer>
 
       <AuthModal isOpen={authOpen} onClose={() => setAuthOpen(false)} initialMode={authMode} />
@@ -304,7 +304,7 @@ export default function HomePage() {
       <nav className="qw-tabbar sb-tabbar">
         <button className="qw-tab active" type="button" onClick={() => navigate("/")}><MenuIcon size={20} /><span>Home</span></button>
         <button className="qw-tab" type="button" onClick={() => navigate("/casino")}><span>🎰</span><span>Casino</span></button>
-        <button className="qw-tab" type="button" onClick={goAviator}><span>✈️</span><span>Aviator</span></button>
+        <button className="qw-tab" type="button" onClick={goSkyLift}><span>✈️</span><span>SkyLift</span></button>
         <button className="qw-tab" type="button" onClick={() => navigate("/notifications")}><span>🔔</span><span>Alerts</span></button>
         <button className="qw-tab" type="button" onClick={() => setDrawerOpen(true)}><MenuIcon size={20} /><span>Menu</span></button>
       </nav>

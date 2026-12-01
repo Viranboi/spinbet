@@ -25,7 +25,7 @@ const UNLOCK_THRESHOLD = 10_000;
 const LOW_THRESHOLD = 10;
 
 function isLowMinGame(gameId: string) {
-  return gameId === "aviator" || gameId === "mines" || gameId === "drive-it" || gameId === "aviator-pixi" || gameId === "telegram-crash" || gameId === "aviator-socket" || gameId === "crash-example" || gameId === "igaming-crash";
+  return gameId === "skylift" || gameId === "mines" || gameId === "drive-it" || gameId === "skylift-pixi" || gameId === "telegram-crash" || gameId === "skylift-socket" || gameId === "crash-example" || gameId === "igaming-crash";
 }
 
 function loadFavs(): string[] {
@@ -80,9 +80,9 @@ export default function CasinoPage() {
   }
 
   function openGame(g: CasinoGame) {
-    if (g.id === "aviator") {
+    if (g.id === "skylift") {
       if (!user) { setAuthOpen(true); return; }
-      navigate("/aviator");
+      navigate("/skylift");
       return;
     }
     setLaunching(g);

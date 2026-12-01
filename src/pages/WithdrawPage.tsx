@@ -175,7 +175,7 @@ export default function WithdrawPage() {
             <div className="wd-blocked">
               <span className="wd-lock">🔒</span>
               <h3>Minimum {fmt(MIN_WITHDRAW)} Required</h3>
-              <p>You need at least <b>{fmt(MIN_WITHDRAW)}</b> to withdraw — you currently hold <b>{fmt(balance)}</b>. Keep playing Aviator or Mines (min {fmt(usd(1000))}) to grow your balance.</p>
+              <p>You need at least <b>{fmt(MIN_WITHDRAW)}</b> to withdraw — you currently hold <b>{fmt(balance)}</b>. Keep playing SkyLift or Mines (min {fmt(usd(1000))}) to grow your balance.</p>
             </div>
           ) : (
             <>

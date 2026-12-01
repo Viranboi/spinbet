@@ -88,11 +88,11 @@ export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }
         </div>
       </div>
 
-      {/* Row 2: Aviator + Balance + Icons - SOFT DARK */}
+      {/* Row 2: SkyLift + Balance + Icons - SOFT DARK */}
       <div className="header avi-subbar flex-none items-center" style={{ top: "40px" }}>
         <div className="header-container header-soft-dark" style={{ padding: "0 12px" }}>
           <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
-            <img src={aviatorLogo} alt="Aviator" style={{ height: "28px" }} />
+            <img src={aviatorLogo} alt="SkyLift" style={{ height: "28px" }} />
           </div>
 
           <div className="second-block" style={{ gap: "10px" }}>
@@ -246,7 +246,7 @@ export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }
             </div>
             <div className="modal-body p-1r">
               <p className="text-gray">
-                Aviator is a new generation of iGaming entertainment. You can win many times more, in seconds! Aviator is built on a provably fair system, which is currently the only real guarantee of honesty in the gambling industry.
+                SkyLift is a new generation of iGaming entertainment. You can win many times more, in seconds! SkyLift is built on a provably fair system, which is currently the only real guarantee of honesty in the gambling industry.
               </p>
               <h6 className="title-2"> How to play </h6>
               <div className="youtube w-99">
@@ -254,7 +254,7 @@ export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }
                   <iframe title="tutorial" className="embed-responsive-item" src="https://www.youtube.com/embed/PZejs3XDCSY?playsinline=1" />
                 </div>
               </div>
-              <h6 className="pt-5"> Aviator is as easy to play as 1-2-3: </h6>
+              <h6 className="pt-5"> SkyLift is as easy to play as 1-2-3: </h6>
               <div className="steps-container">
                 <div className="step-item">
                   <h3>01</h3>
@@ -278,7 +278,7 @@ export default function Header({ onCasinoClick }: { onCasinoClick?: () => void }
                   </div>
                 </div>
               </div>
-              <p className="text-grey mt-20"> But remember, if you did not have time to Cash Out before the Lucky Plane flies away, your bet will be lost. Aviator is pure excitement! Risk and win. It's all in your hands! </p>
+              <p className="text-grey mt-20"> But remember, if you did not have time to Cash Out before the Lucky Plane flies away, your bet will be lost. SkyLift is pure excitement! Risk and win. It's all in your hands! </p>
               <div className="rules-list">
                 <div className="rules-list-title"> More details</div>
                 <ul className="list-group">

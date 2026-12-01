@@ -30,10 +30,10 @@ const G = (id: string, name: string, cat: CasinoGame["cat"], provider: string, i
 export const CASINO_GAMES: CasinoGame[] = [
 
   G("drive-it", "DRIVE IT", "Virtual", "DriveIt Studios", "🏎️", 97.0, { hot: true, new: true }),
-  G("aviator", "Aviator", "Crash", "Spribe", "✈️", 97.0, { hot: true }),
-  G("aviator-pixi", "Aviator Pixi", "Crash", "BollyGaming", "✈️", 97.0, { new: true }),
+  G("aviator", "SkyLift", "Crash", "Spribe", "✈️", 97.0, { hot: true }),
+  G("aviator-pixi", "SkyLift Pixi", "Crash", "BollyGaming", "✈️", 97.0, { new: true }),
   G("telegram-crash", "Telegram Crash", "Crash", "TON Crash", "💎", 97.0, { new: true }),
-  G("aviator-socket", "Aviator Socket", "Crash", "Akash Studio", "🛩️", 97.0),
+  G("aviator-socket", "SkyLift Socket", "Crash", "Akash Studio", "🛩️", 97.0),
   G("crash-example", "Crash Example", "Crash", "Immutal", "📈", 97.0),
   G("igaming-crash", "iGaming Crash", "Crash", "iGaming Sys", "🎲", 97.0, { new: true }),
   G("crash-x", "Crash X", "Crash", "Turbo Games", "🚀", 97.0),

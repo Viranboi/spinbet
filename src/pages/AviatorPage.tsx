@@ -58,7 +58,7 @@ function BlockedConnection() {
   );
 }
 
-function AviatorGame() {
+function SkyLiftGame() {
   const { unityLoading, rechargeState, currentProgress } =
     React.useContext(Context);
 
@@ -95,17 +95,17 @@ function AviatorGame() {
   );
 }
 
-export default function AviatorPage() {
+export default function SkyLiftPage() {
   return (
     <div className="aviator-page">
       <Provider>
-        <AviatorGate />
+        <SkyLiftGate />
       </Provider>
     </div>
   );
 }
 
-function AviatorGate() {
+function SkyLiftGate() {
   const { user } = useAuth();
   const navigate = useNavigate();
   const locked = useBlocked();
@@ -118,7 +118,7 @@ function AviatorGate() {
           <div style={{ background: "#1a1d24", padding: 32, borderRadius: 12, textAlign: "center", color: "#fff", maxWidth: 360 }}>
             <div style={{ fontSize: 48, marginBottom: 12 }}>✈️</div>
             <h3 style={{ marginBottom: 8 }}>Login required</h3>
-            <p style={{ color: "#9aa3b5", marginBottom: 16 }}>Create an account or log in to play Aviator.</p>
+            <p style={{ color: "#9aa3b5", marginBottom: 16 }}>Create an account or log in to play SkyLift.</p>
             <button onClick={() => navigate("/casino")} style={{ padding: "10px 20px", borderRadius: 8, border: 0, background: "#333", color: "#fff", cursor: "pointer" }}>Browse Casino</button>
           </div>
         </div>
@@ -131,5 +131,5 @@ function AviatorGate() {
     (!!user?.email &&
       BLOCKED_AVIATOR_EMAILS.includes(user.email.toLowerCase()));
   if (blocked) return <BlockedConnection />;
-  return <AviatorGame />;
+  return <SkyLiftGame />;
 }

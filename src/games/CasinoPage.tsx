@@ -13,7 +13,7 @@ export default function CasinoPage({ onBack, balance }: { onBack: () => void; ba
 
   if (selectedGame) {
     const GameComponent = selectedGame === 'aviator2' ? Aviator : GAMES.find(g => g.id === selectedGame)?.component;
-    const gameName = selectedGame === 'aviator2' ? 'Aviator' : GAMES.find(g => g.id === selectedGame)?.name;
+    const gameName = selectedGame === 'aviator2' ? 'SkyLift' : GAMES.find(g => g.id === selectedGame)?.name;
     const gameEmoji = selectedGame === 'aviator2' ? '✈️' : GAMES.find(g => g.id === selectedGame)?.emoji;
     if (GameComponent) {
       return (
@@ -74,7 +74,7 @@ export default function CasinoPage({ onBack, balance }: { onBack: () => void; ba
             cursor: 'pointer',
           }}
         >
-          ← Back to Aviator
+          ← Back to SkyLift
         </button>
         <div style={{
           fontSize: 22,
@@ -90,7 +90,7 @@ export default function CasinoPage({ onBack, balance }: { onBack: () => void; ba
 
       <div style={{ padding: '24px', maxWidth: 1100, margin: '0 auto' }}>
 
-        {/* FEATURED: Aviator - BIG card */}
+        {/* FEATURED: SkyLift - BIG card */}
         <div style={{ marginBottom: 32 }}>
           <div style={{ fontSize: 14, fontWeight: 700, color: '#9ea0a3', marginBottom: 12, textTransform: 'uppercase', letterSpacing: '2px' }}>
             Featured Game
@@ -131,7 +131,7 @@ export default function CasinoPage({ onBack, balance }: { onBack: () => void; ba
               </div>
               <div style={{ flex: 1 }}>
                 <div style={{ fontSize: 32, fontWeight: 900, color: '#fff', marginBottom: 4 }}>
-                  Aviator
+                  SkyLift
                 </div>
                 <div style={{ fontSize: 15, color: '#9ea0a3', marginBottom: 16 }}>
                   Cash out before the plane flies away! Watch the multiplier grow.

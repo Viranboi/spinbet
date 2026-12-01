@@ -67,7 +67,7 @@ export default function Footer() {
               <h4>Quick Links</h4>
               <Link to="/">Sports</Link>
               <Link to="/casino">Casino</Link>
-              <Link to="/aviator">Aviator</Link>
+              <Link to="/skylift">SkyLift</Link>
               <Link to="/promotions">Promotions</Link>
               <Link to="/secret-odds">Secret Odds (Demo)</Link>
               <span className="footer-link-placeholder">Live Betting</span>

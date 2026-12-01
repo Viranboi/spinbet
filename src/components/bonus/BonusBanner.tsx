@@ -24,7 +24,7 @@ export default function BonusBanner() {
           <div className="bonus-left">
             <span className="bonus-tag">NEW PLAYER BONUS</span>
             <h2>Get <span className="bonus-highlight">100% up to $100,000</span></h2>
-            <p>Make your first deposit and we'll match it instantly. Plus 50 free spins on Aviator!</p>
+            <p>Make your first deposit and we'll match it instantly. Plus 50 free spins on SkyLift!</p>
             <div className="bonus-features">
               <span>✓ Instant credit</span>
               <span>✓ No wagering on first bet</span>

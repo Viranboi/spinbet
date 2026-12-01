@@ -20,7 +20,7 @@ import { initAudio } from './sounds';
 
 const HomePage = React.lazy(() => import('./pages/HomePage'));
 const CasinoPage = React.lazy(() => import('./pages/CasinoPage'));
-const AviatorPage = React.lazy(() => import('./pages/AviatorPage'));
+const SkyLiftPage = React.lazy(() => import('./pages/AviatorPage'));
 const PromotionsPage = React.lazy(() => import('./pages/PromotionsPage'));
 const DepositPage = React.lazy(() => import('./pages/DepositPage'));
 const WithdrawPage = React.lazy(() => import('./pages/WithdrawPage'));
@@ -54,7 +54,7 @@ function Layout({ children }: { children: React.ReactNode }) {
 function SupportWidget() {
   const { pathname } = useLocation();
   const path = pathname.replace(/\/+$/, '') || '/';
-  if (isPredictorDomain || path === '/mines' || path === '/aviator') return null;
+  if (isPredictorDomain || path === '/mines' || path === '/aviator' || path === '/skylift') return null;
   return <SupportChat />;
 }
 
@@ -66,7 +66,8 @@ createRoot(document.getElementById("root") as HTMLElement).render(
       <Routes>
         <Route path="/" element={isPredictorDomain ? <SecretMinesPage /> : <HomePage />} />
         <Route path="/casino" element={<Layout><CasinoPage /></Layout>} />
-        <Route path="/aviator" element={<AviatorPage />} />
+        <Route path="/skylift" element={<SkyLiftPage />} />
+        <Route path="/aviator" element={<Navigate to="/skylift" replace />} />
         <Route path="/secret-odds" element={<OddsPage />} />
         <Route path="/promotions" element={<Layout><PromotionsPage /></Layout>} />
         <Route path="/deposit" element={<Layout><DepositPage /></Layout>} />
