@@ -75,10 +75,10 @@ export default function WebGLStarter() {
         const elapsedSec = (Date.now() - startTime) / 1000;
         const p = Math.max(0, Math.min(1, (elapsedSec * 1000) / flightMs));
         const currentMult = Math.max(1, Math.pow(Math.max(1, crash), p));
-        const wobble = Math.sin(elapsedSec * 2.6) * stageH * 0.018;
-        const x = stageW * 0.08 + p * stageW * 0.52;
-        const y = stageH * 0.74 - p * stageH * 0.46 + wobble;
-        const rot = -12 - p * 10 + Math.sin(elapsedSec * 2.6) * 2.5;
+        const wobble = Math.sin(elapsedSec * 2.8) * stageH * 0.016 + Math.sin(elapsedSec * 5.2) * stageH * 0.004;
+        const x = stageW * 0.06 + p * stageW * 0.56;
+        const y = stageH * 0.74 - p * stageH * 0.5 + wobble;
+        const rot = -10 - p * 12 + Math.sin(elapsedSec * 2.8) * 2.2;
 
         const path = buildFlightPath(stageW, stageH, p);
         const fillRef = document.querySelector(".aviator-curve-fill") as SVGPathElement | null;
@@ -88,7 +88,7 @@ export default function WebGLStarter() {
 
         if (jetRef.current) {
           jetRef.current.style.opacity = "1";
-          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${0.9 + p * 0.08})`;
+          jetRef.current.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rot}deg) scale(${0.92 + p * 0.1})`;
         }
         if (trailRef.current) trailRef.current.style.opacity = String(0.35 + p * 0.55);
 
@@ -133,7 +133,7 @@ export default function WebGLStarter() {
       setFlag(1);
       if (jetRef.current) {
         jetRef.current.style.opacity = "0";
-        jetRef.current.style.transform = "translate3d(5%,72%,0) rotate(-8deg) scale(0.86)";
+        jetRef.current.style.transform = "translate3d(4%,74%,0) rotate(-6deg) scale(0.88)";
       }
       if (trailRef.current) trailRef.current.style.opacity = "0";
       const fillRef = document.querySelector(".aviator-curve-fill") as SVGPathElement | null;
@@ -187,7 +187,33 @@ export default function WebGLStarter() {
         </svg>
         <div ref={jetRef} className="jet-flight">
           <div ref={trailRef} className="jet-trail" />
-          <div className="jet-sprite" aria-hidden="true" />
+          <svg className="jet-svg-plane" viewBox="0 0 220 120" aria-hidden="true">
+            <defs>
+              <linearGradient id="jetBody" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="#ff4d6d" />
+                <stop offset="55%" stopColor="#e3063a" />
+                <stop offset="100%" stopColor="#8f001f" />
+              </linearGradient>
+              <linearGradient id="jetWing" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stopColor="#ff6b81" />
+                <stop offset="100%" stopColor="#b7002a" />
+              </linearGradient>
+            </defs>
+            <ellipse className="jet-prop-glow" cx="206" cy="62" rx="11" ry="11" fill="rgba(255,120,140,0.35)" />
+            <g className="jet-prop">
+              <rect x="203" y="48" width="6" height="28" rx="3" fill="#ffe3e8" />
+              <rect x="192" y="59" width="28" height="6" rx="3" fill="#ffe3e8" />
+              <circle cx="206" cy="62" r="4" fill="#fff" />
+            </g>
+            <path d="M34 74 L86 58 L126 40 L150 46 L118 64 L156 72 L138 86 L98 80 Z" fill="url(#jetWing)" />
+            <path d="M20 62 C34 52,58 47,96 47 L154 47 C175 47,191 53,201 62 C191 71,175 77,154 77 L96 77 C58 77,34 72,20 62 Z" fill="url(#jetBody)" />
+            <path d="M96 50 L144 50 C164 50,178 54,186 62 C178 70,164 74,144 74 L96 74 Z" fill="rgba(255,255,255,0.08)" />
+            <path d="M44 57 L26 44 L40 44 L66 57 Z" fill="#c70030" />
+            <path d="M44 67 L26 80 L40 80 L66 67 Z" fill="#a80028" />
+            <rect x="84" y="55" width="24" height="14" rx="4" fill="#2a0b14" opacity="0.45" />
+            <rect x="113" y="56" width="18" height="12" rx="3" fill="#2a0b14" opacity="0.35" />
+            <path d="M164 54 L188 62 L164 70 Z" fill="#ffd7de" opacity="0.9" />
+          </svg>
         </div>
         <div className={`crash-burst ${GameState === "GAMEEND" ? "show" : ""}`}>
           <span className="burst-ring" />
