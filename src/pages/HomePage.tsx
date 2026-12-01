@@ -35,6 +35,7 @@ const TABS = ["All Games", "Popular", "New Games", "Provider Spotlight", "Crash"
 // Homepage casino shelf: SkyLift + Drive It + Mines plus 7 new arrivals (all with real artwork).
 const FEATURED_HOME_IDS = [
   "aviator",
+  ...CRASH_VARIANTS.map((v) => v.id),
   "aviator-pixi",
   "telegram-crash",
   "aviator-socket",
@@ -49,6 +50,19 @@ const FEATURED_HOME_IDS = [
   "money-train-2",
   "mental",
   "jammin-jars-2",
+];
+
+const CRASH_VARIANT_GRADIENTS = [
+  "linear-gradient(135deg,#ff3d00,#ff8a00)",
+  "linear-gradient(135deg,#ff2d95,#ff7a00)",
+  "linear-gradient(135deg,#00d4ff,#60a5fa)",
+  "linear-gradient(135deg,#39ff14,#10b981)",
+  "linear-gradient(135deg,#60a5fa,#2563eb)",
+  "linear-gradient(135deg,#a855f7,#ec4899)",
+  "linear-gradient(135deg,#ffd400,#ff8c00)",
+  "linear-gradient(135deg,#ff1744,#ff5c7a)",
+  "linear-gradient(135deg,#8b5cf6,#a5b4fc)",
+  "linear-gradient(135deg,#14b8a6,#5eead4)",
 ];
 
 function GameThumb({ g, onClick }: { g: CasinoGame; onClick: () => void }) {
@@ -82,6 +96,10 @@ export default function HomePage() {
   const [authMode, setAuthMode] = useState<"login" | "register">("register");
   function openAuth(mode: "login" | "register" = "register") { setAuthMode(mode); setAuthOpen(true); }
   function goSkyLift() { if (!user) { openAuth("register"); return; } navigate("/skylift"); }
+  function playCrashVariant(variant: (typeof CRASH_VARIANTS)[number]) {
+    if (!user) { openAuth("register"); return; }
+    navigate(variant.route);
+  }
   const [activeTab, setActiveTab] = useState("All Games");
   const [sideCat, setSideCat] = useState("all");
   const [query, setQuery] = useState("");
@@ -278,6 +296,18 @@ export default function HomePage() {
                 <span className="sb-feat-body"><b>SkyLift</b><i>Spribe • 97% RTP • Cash out before fly-away</i></span>
                 <span className="sb-feat-cta">PLAY NOW</span>
               </button>
+              {CRASH_VARIANTS.map((v, i) => (
+                <button
+                  key={v.id}
+                  className="sb-feat"
+                  style={{ background: CRASH_VARIANT_GRADIENTS[i] }}
+                  onClick={() => playCrashVariant(v)}
+                >
+                  <span className="sb-feat-emoji">✈️</span>
+                  <span className="sb-feat-body"><b>{v.name}</b><i>Local Device • {v.tagline}</i></span>
+                  <span className="sb-feat-cta">PLAY NOW</span>
+                </button>
+              ))}
               <button className="sb-feat" style={{ background: "linear-gradient(135deg,#059669,#0EA5E9)" }} onClick={() => navigate("/mines")}>
                 <span className="sb-feat-emoji">💣</span>
                 <span className="sb-feat-body"><b>Mines</b><i>Spribe • 97% RTP • Find gems, avoid bombs</i></span>
