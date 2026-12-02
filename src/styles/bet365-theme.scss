@@ -778,32 +778,18 @@ textarea::placeholder {
   font-weight: 700 !important;
 }
 
-.sp-msg {
-  display: flex !important;
-  flex-direction: column !important;
-  align-items: flex-start !important;
-  margin: 12px 0 !important;
-}
-
-.sp-msg.user {
-  align-items: flex-end !important;
-}
-
+/* Chat bubble colors only; layout handled by SupportChat.scss */
 .sp-msg .bubble {
-  max-width: 82% !important;
-  background: var(--bet-white) !important;
-  color: var(--bet-ink) !important;
-  border: 1px solid var(--bet-line) !important;
-  border-radius: 14px 14px 14px 4px !important;
-  padding: 10px 13px !important;
-  box-shadow: 0 4px 14px rgba(16, 37, 28, 0.06) !important;
+  background: var(--bet-white);
+  color: var(--bet-ink);
+  border: 1px solid var(--bet-line);
+  box-shadow: 0 4px 14px rgba(16, 37, 28, 0.06);
 }
 
 .sp-msg.user .bubble {
-  background: var(--bet-green) !important;
-  color: var(--bet-white) !important;
-  border-color: var(--bet-green) !important;
-  border-radius: 14px 14px 4px 14px !important;
+  background: var(--bet-green);
+  color: var(--bet-white);
+  border-color: var(--bet-green);
 }
 
 .sp-input {
@@ -1114,15 +1100,16 @@ textarea::placeholder {
   background: #f6faf7 !important;
 }
 
-.tv-body .sp-msg.admin {
-  align-items: flex-end !important;
+.tv-body .sp-msg.admin .bubble {
+  background: var(--bet-green);
+  color: var(--bet-white);
+  border-color: var(--bet-green);
 }
 
-.tv-body .sp-msg.admin .bubble {
-  background: var(--bet-green) !important;
-  color: var(--bet-white) !important;
-  border-color: var(--bet-green) !important;
-  border-radius: 14px 14px 4px 14px !important;
+.tv-body .sp-msg.user .bubble {
+  background: var(--bet-white);
+  color: var(--bet-ink);
+  border: 1px solid var(--bet-line);
 }
 
 .tv-input {
