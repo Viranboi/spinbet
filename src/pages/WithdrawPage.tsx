@@ -161,13 +161,19 @@ export default function WithdrawPage() {
         <button className="dm-back" onClick={() => window.history.back()}>
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="15 18 9 12 15 6" /></svg>
         </button>
-        <span className="dm-title">WITHDRAW</span>
+        <div className="wd-head-copy">
+          <span className="dm-title">WITHDRAW</span>
+          <span className="wd-head-sub">MTN MoMo payout</span>
+        </div>
       </div>
 
       <div className="dm-body">
         <div className="dm-card">
           <div className="wd-bal">
-            <span>Available balance</span>
+            <div>
+              <span>Available balance</span>
+              <small>Ready to withdraw</small>
+            </div>
             <b>{fmt(balance)}</b>
           </div>
 
@@ -199,14 +205,22 @@ export default function WithdrawPage() {
                 <span className="cd-num">2</span>
                 <div className="cd-step-body">
                   <h3>Enter MTN phone number</h3>
-                  <p className="cd-note">Funds will be sent to this phone number after review.</p>
-                  <input
-                    className="opm-search"
-                    placeholder="e.g. 078XXXXXXX"
-                    value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                  />
+                  <p className="cd-note">Funds will be sent to this MTN number after review.</p>
+                  <label className="wd-phone-field">
+                    <span className="wd-phone-badge">MTN</span>
+                    <input
+                      className="opm-search wd-phone-input"
+                      placeholder="e.g. 078XXXXXXX"
+                      value={phone}
+                      onChange={(e) => setPhone(e.target.value)}
+                    />
+                  </label>
                 </div>
+              </div>
+
+              <div className="wd-review-note">
+                <span>Review time</span>
+                <b>Usually reviewed by support</b>
               </div>
 
               <button className="dm-deposit-btn" onClick={submitWithdraw} disabled={busy || !amtUsd || amtUsd < MIN_WITHDRAW || phone.trim().length < 9}>

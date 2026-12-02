@@ -563,11 +563,23 @@ td.bal { color: $ad-gold; font-weight: 700; font-variant-numeric: tabular-nums; 
     }
 
     .sp-msg {
+      width: 100%;
       display: flex;
       flex-direction: column;
       align-items: flex-start;
 
       &.user { align-items: flex-end; }
+      &.admin { align-items: flex-start; }
+
+      .sp-who {
+        font-size: 10px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+        color: #8b949e;
+        margin: 0 4px 4px;
+      }
+      &.admin .sp-who { color: #d4a900; }
 
       .bubble {
         max-width: 78%;
@@ -580,9 +592,9 @@ td.bal { color: $ad-gold; font-weight: 700; font-variant-numeric: tabular-nums; 
       }
 
       &.admin .bubble { background: linear-gradient(135deg, #ffe14d, $ad-gold); color: #14181d; border-bottom-right-radius: 4px; }
-      &.user .bubble { background: #232936; color: $ad-text; border-bottom-left-radius: 4px; }
+      &.user .bubble { background: #232936; color: $ad-text; border: 1px solid rgba(255,255,255,0.06); border-bottom-left-radius: 4px; }
 
-      .ts { font-size: 10px; color: #5a6069; margin-top: 3px; }
+      .ts { font-size: 10px; color: #5a6069; margin-top: 3px; padding: 0 4px; }
     }
 
     .tv-input {

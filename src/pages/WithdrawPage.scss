@@ -33,11 +33,23 @@
       }
     }
 
+    .wd-head-copy {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
     .dm-title {
       color: #101828;
       font-size: 14px;
       font-weight: 800;
       letter-spacing: 0.14em;
+    }
+
+    .wd-head-sub {
+      color: #667085;
+      font-size: 12px;
+      font-weight: 600;
     }
   }
 
@@ -65,12 +77,14 @@
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: linear-gradient(135deg, #fffaf0 0%, #ffffff 70%);
-    border: 1px solid #fdeab5;
-    border-radius: 16px;
-    padding: 16px 18px;
+    gap: 12px;
+    background: linear-gradient(135deg, #fff8e6 0%, #ffffff 75%);
+    border: 1px solid #f4d27a;
+    border-radius: 18px;
+    padding: 18px 20px;
 
     span {
+      display: block;
       color: #8b7333;
       font-size: 11px;
       font-weight: 700;
@@ -78,9 +92,17 @@
       text-transform: uppercase;
     }
 
+    small {
+      display: block;
+      margin-top: 4px;
+      color: #667085;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
     b {
       color: #101828;
-      font-size: clamp(22px, 6vw, 28px);
+      font-size: clamp(24px, 6vw, 30px);
       font-weight: 800;
       font-variant-numeric: tabular-nums;
     }
@@ -246,6 +268,27 @@
   }
 
   /* ── PHONE INPUT ── */
+  .wd-phone-field {
+    display: flex;
+    align-items: stretch;
+    gap: 10px;
+  }
+
+  .wd-phone-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 60px;
+    padding: 0 14px;
+    border-radius: 12px;
+    background: #fff7d6;
+    border: 1px solid #f2d36b;
+    color: #8a6200;
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+  }
+
   .opm-search {
     width: 100%;
     box-sizing: border-box;
@@ -269,6 +312,23 @@
       color: #98a2b3;
       font-weight: 500;
     }
+  }
+
+  .wd-phone-input { flex: 1; }
+
+  .wd-review-note {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    padding: 12px 14px;
+    background: #f8fafc;
+    border: 1px solid #e8ecf4;
+    border-radius: 12px;
+    font-size: 12px;
+    color: #667085;
+
+    b { color: #344054; font-size: 12px; }
   }
 
   /* ── SUBMIT BUTTON ── */

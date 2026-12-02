@@ -152,7 +152,7 @@ export default function SupportChat() {
               <>
                 {messages.map((m) => (
                   <div key={m.id} className={`sp-msg ${m.from}`}>
-                    {m.from === "admin" && <span className="sp-who">Support</span>}
+                    <span className="sp-who">{m.from === "admin" ? "Support" : "You"}</span>
                     <div className="bubble">{m.text}</div>
                     <span className="ts">
                       {new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}

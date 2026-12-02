@@ -687,6 +687,7 @@ function SupportInbox() {
               <div className="tv-body">
                 {active.messages.map((m) => (
                   <div key={m.id} className={`sp-msg ${m.from}`}>
+                    <span className="sp-who">{m.from === "admin" ? "Support" : active.userName || "User"}</span>
                     <div className="bubble">{m.text}</div>
                     <span className="ts">
                       {new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}
