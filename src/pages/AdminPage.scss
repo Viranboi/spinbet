@@ -591,8 +591,8 @@ td.bal { color: $ad-gold; font-weight: 700; font-variant-numeric: tabular-nums; 
         word-break: break-word;
       }
 
-      &.admin .bubble { background: linear-gradient(135deg, #ffe14d, $ad-gold); color: #14181d; border-bottom-right-radius: 4px; }
-      &.user .bubble { background: #232936; color: $ad-text; border: 1px solid rgba(255,255,255,0.06); border-bottom-left-radius: 4px; }
+      &.admin .bubble { background: linear-gradient(135deg, #ffe14d, $ad-gold); color: #14181d; border-bottom-left-radius: 4px; }
+      &.user .bubble { background: #232936; color: $ad-text; border: 1px solid rgba(255,255,255,0.06); border-bottom-right-radius: 4px; }
 
       .ts { font-size: 10px; color: #5a6069; margin-top: 3px; padding: 0 4px; }
     }
