@@ -1,34 +1,36 @@
 :root {
-  --sb-bg: #f5f7f5;
-  --sb-bg2: #eef2ef;
-  --sb-card: #ffffff;
-  --sb-card2: #f8faf9;
-  --sb-line: #e1e8e3;
-  --sb-text: #18251f;
-  --sb-muted: #6b7a72;
-  --sb-neon: #367a59;
-  --sb-neon2: #255f44;
-  --sb-gold: #ffffff;
-  --sb-gold2: #eaf3ed;
-  --ds-color-bg: #f5f7f5;
-  --ds-color-surface: #ffffff;
-  --ds-color-surface-2: #f8faf9;
-  --ds-color-border: #e1e8e3;
-  --ds-color-text: #18251f;
-  --ds-color-text-muted: #6b7a72;
-  --ds-color-primary: #367a59;
-  --ds-color-primary-hover: #255f44;
-  --ds-color-accent: #8ab99b;
-  --ds-color-success: #3f8f66;
-  --bet-green: #367a59;
-  --bet-green-dark: #1e5138;
-  --bet-green-deep: #153b2b;
-  --bet-green-soft: #edf5ef;
-  --bet-lime: #8ab99b;
-  --bet-ink: #18251f;
-  --bet-muted: #6b7a72;
-  --bet-line: #e1e8e3;
+  --sb-bg: #09090b;
+  --sb-bg2: #111114;
+  --sb-card: #141418;
+  --sb-card2: #19191f;
+  --sb-line: #2b2b33;
+  --sb-text: #f4f4f6;
+  --sb-muted: #a1a1aa;
+  --sb-neon: #ff2d46;
+  --sb-neon2: #c8102e;
+  --sb-gold: #ff3b52;
+  --sb-gold2: #b80f27;
+  --ds-color-bg: #09090b;
+  --ds-color-surface: #141418;
+  --ds-color-surface-2: #19191f;
+  --ds-color-border: #2b2b33;
+  --ds-color-text: #f4f4f6;
+  --ds-color-text-muted: #a1a1aa;
+  --ds-color-primary: #ff2d46;
+  --ds-color-primary-hover: #c8102e;
+  --ds-color-accent: #ff6b7a;
+  --ds-color-success: #ff2d46;
+  --bet-green: #ff2d46;
+  --bet-green-dark: #c8102e;
+  --bet-green-deep: #7a071a;
+  --bet-green-soft: #2a0d14;
+  --bet-lime: #ff6b7a;
+  --bet-ink: #f4f4f6;
+  --bet-muted: #a1a1aa;
+  --bet-line: #2b2b33;
   --bet-white: #ffffff;
+  --bet-surface: #141418;
+  --bet-surface-2: #19191f;
 }
 
 html,
@@ -58,7 +60,7 @@ input,
 select,
 textarea {
   color: var(--bet-ink) !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 9px !important;
   outline: none !important;
@@ -68,21 +70,21 @@ input:focus,
 select:focus,
 textarea:focus {
   border-color: var(--bet-green) !important;
-  box-shadow: 0 0 0 3px rgba(10, 143, 72, 0.12) !important;
+  box-shadow: 0 0 0 3px rgba(255, 45, 70, 0.12) !important;
 }
 
 input::placeholder,
 textarea::placeholder {
-  color: #8aa096 !important;
+  color: #8b8b96 !important;
 }
 
 ::-webkit-scrollbar {
   width: 6px !important;
-  background: #edf3ef !important;
+  background: #16161b !important;
 }
 
 ::-webkit-scrollbar-thumb {
-  background: #b7cdbf !important;
+  background: #3a3a44 !important;
   border-radius: 999px !important;
 }
 
@@ -93,7 +95,7 @@ textarea::placeholder {
   background: linear-gradient(90deg, var(--bet-green-deep) 0%, var(--bet-green-dark) 45%, var(--bet-green) 100%) !important;
   color: var(--bet-white) !important;
   border-bottom: 1px solid rgba(255, 255, 255, 0.16) !important;
-  box-shadow: 0 3px 18px rgba(3, 71, 42, 0.22) !important;
+  box-shadow: 0 3px 18px rgba(122, 7, 26, 0.35) !important;
 }
 
 .site-navbar *,
@@ -112,7 +114,7 @@ textarea::placeholder {
 
 .wn-logo img,
 .nav-logo .logo-img {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border-radius: 7px !important;
   padding: 3px !important;
   box-shadow: 0 2px 8px rgba(0, 0, 0, 0.16) !important;
@@ -132,7 +134,7 @@ textarea::placeholder {
 .nav-deposit-btn,
 .wn-btn.accent,
 .wn-btn.join {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-green-dark) !important;
   border: 1px solid var(--bet-white) !important;
   border-radius: 9px !important;
@@ -169,13 +171,13 @@ textarea::placeholder {
 .site-footer p,
 .sb-footer a,
 .sb-footer span {
-  color: #e7f5ec !important;
+  color: #ffe9ec !important;
 }
 
 .footer-cols > div,
 .footer-brand,
 .footer-desc {
-  color: #e7f5ec !important;
+  color: #ffe9ec !important;
 }
 
 .sb-app,
@@ -230,7 +232,7 @@ textarea::placeholder {
   background: var(--sb-card) !important;
   color: var(--sb-text) !important;
   border: 1px solid var(--sb-line) !important;
-  box-shadow: 0 8px 24px rgba(16, 37, 28, 0.06) !important;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35) !important;
   border-radius: 16px !important;
 }
 
@@ -245,12 +247,12 @@ textarea::placeholder {
 
 .sb-banner:nth-child(2),
 .wn-slide:nth-child(2) {
-  background: linear-gradient(135deg, #056b35 0%, #0aa457 100%) !important;
+  background: linear-gradient(135deg, #b80f27 0%, #ff2d46 100%) !important;
 }
 
 .sb-banner:nth-child(3),
 .wn-slide:nth-child(3) {
-  background: linear-gradient(135deg, #0a6e3d 0%, #8dc63f 100%) !important;
+  background: linear-gradient(135deg, #a80c24 0%, #ff6b7a 100%) !important;
 }
 
 .sb-banner *,
@@ -284,7 +286,7 @@ textarea::placeholder {
   border: 1px solid var(--bet-green) !important;
   border-radius: 10px !important;
   font-weight: 800 !important;
-  box-shadow: 0 5px 14px rgba(10, 143, 72, 0.18) !important;
+  box-shadow: 0 5px 14px rgba(255, 45, 70, 0.18) !important;
 }
 
 .sb-btn-ghost {
@@ -328,7 +330,7 @@ textarea::placeholder {
 }
 
 .sb-tool-search {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 10px !important;
 }
@@ -350,11 +352,11 @@ textarea::placeholder {
 }
 
 .sb-feat:nth-child(2) {
-  background: linear-gradient(135deg, #087a41 0%, var(--bet-lime) 100%) !important;
+  background: linear-gradient(135deg, #b60d28 0%, var(--bet-lime) 100%) !important;
 }
 
 .ref-hover {
-  background: rgba(10, 143, 72, 0.92) !important;
+  background: rgba(255, 45, 70, 0.92) !important;
   color: var(--bet-white) !important;
 }
 
@@ -379,7 +381,7 @@ textarea::placeholder {
 .odds-btn {
   background: var(--bet-green-soft) !important;
   color: var(--bet-green-dark) !important;
-  border: 1px solid #b9ddc8 !important;
+  border: 1px solid #3b2a30 !important;
   border-radius: 8px !important;
 }
 
@@ -396,7 +398,7 @@ textarea::placeholder {
 .wn-nav,
 .wn-nav-scroll,
 .wn-more-menu {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--sb-text) !important;
   border-bottom: 1px solid var(--sb-line) !important;
 }
@@ -441,8 +443,8 @@ textarea::placeholder {
 .wd-bal,
 .dm-wallet,
 .dm-balance {
-  background: linear-gradient(135deg, var(--bet-green-soft) 0%, var(--bet-white) 100%) !important;
-  border: 1px solid #b9ddc8 !important;
+  background: linear-gradient(135deg, var(--bet-green-soft) 0%, var(--bet-surface) 100%) !important;
+  border: 1px solid #3b2a30 !important;
   border-radius: 14px !important;
   color: var(--sb-text) !important;
 }
@@ -506,7 +508,7 @@ textarea::placeholder {
 .game-modal-overlay,
 .cb-overlay,
 .modal-overlay {
-  background: rgba(2, 53, 31, 0.7) !important;
+  background: rgba(122, 7, 26, 0.75) !important;
   backdrop-filter: blur(4px) !important;
 }
 
@@ -515,11 +517,11 @@ textarea::placeholder {
 .cb-modal,
 .modal-card,
 .support-chat {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-ink) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 20px !important;
-  box-shadow: 0 24px 70px rgba(2, 53, 31, 0.28) !important;
+  box-shadow: 0 24px 70px rgba(122, 7, 26, 0.35) !important;
 }
 
 .auth-modal *,
@@ -573,7 +575,7 @@ textarea::placeholder {
 .game-play .bet-opt-list .bet-opt,
 .game-play .second-row,
 .game-play .first-row {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-ink) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 14px !important;
@@ -606,7 +608,7 @@ textarea::placeholder {
 
 .game-play .result-history,
 .game-play .result-history .stats {
-  background: rgba(255, 255, 255, 0.94) !important;
+  background: rgba(20, 20, 24, 0.94) !important;
   color: var(--bet-ink) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 12px !important;
@@ -640,7 +642,7 @@ textarea::placeholder {
   background: linear-gradient(135deg, var(--bet-green) 0%, var(--bet-green-dark) 100%) !important;
   border: 1px solid rgba(255, 255, 255, 0.28) !important;
   border-radius: 20px !important;
-  box-shadow: 0 12px 30px rgba(3, 71, 42, 0.32) !important;
+  box-shadow: 0 12px 30px rgba(122, 7, 26, 0.35) !important;
   color: var(--bet-white) !important;
 }
 
@@ -662,7 +664,7 @@ textarea::placeholder {
 }
 
 .support-fab .fab-badge {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-green-dark) !important;
   border: 2px solid var(--bet-green) !important;
   border-radius: 999px !important;
@@ -674,10 +676,10 @@ textarea::placeholder {
   height: min(620px, calc(100vh - 100px)) !important;
   right: 20px !important;
   bottom: 22px !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 22px !important;
-  box-shadow: 0 24px 70px rgba(2, 53, 31, 0.3) !important;
+  box-shadow: 0 24px 70px rgba(122, 7, 26, 0.35) !important;
   overflow: hidden !important;
 }
 
@@ -716,7 +718,7 @@ textarea::placeholder {
 }
 
 .sp-body {
-  background: #f6faf7 !important;
+  background: #111116 !important;
   padding: 16px !important;
 }
 
@@ -727,7 +729,7 @@ textarea::placeholder {
   gap: 6px !important;
   background: var(--bet-green-soft) !important;
   color: var(--bet-green-dark) !important;
-  border: 1px solid #b9ddc8 !important;
+  border: 1px solid #3b2a30 !important;
   border-radius: 999px !important;
   padding: 7px 12px !important;
   width: fit-content !important;
@@ -736,7 +738,7 @@ textarea::placeholder {
 }
 
 .sp-empty {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 16px !important;
   padding: 20px !important;
@@ -769,9 +771,9 @@ textarea::placeholder {
 }
 
 .sp-quick button {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-green-dark) !important;
-  border: 1px solid #b9ddc8 !important;
+  border: 1px solid #3b2a30 !important;
   border-radius: 999px !important;
   padding: 7px 11px !important;
   font-size: 11px !important;
@@ -780,10 +782,10 @@ textarea::placeholder {
 
 /* Chat bubble colors only; layout handled by SupportChat.scss */
 .sp-msg .bubble {
-  background: var(--bet-white);
+  background: var(--bet-surface);
   color: var(--bet-ink);
   border: 1px solid var(--bet-line);
-  box-shadow: 0 4px 14px rgba(16, 37, 28, 0.06);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
 }
 
 .sp-msg.user .bubble {
@@ -793,13 +795,13 @@ textarea::placeholder {
 }
 
 .sp-input {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border-top: 1px solid var(--bet-line) !important;
   padding: 12px !important;
 }
 
 .sp-input input {
-  background: #f6faf7 !important;
+  background: #111116 !important;
   border-radius: 12px !important;
 }
 
@@ -873,10 +875,10 @@ textarea::placeholder {
   overflow: hidden !important;
   display: flex !important;
   flex-direction: column !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 18px !important;
-  box-shadow: 0 24px 70px rgba(2, 53, 31, 0.28) !important;
+  box-shadow: 0 24px 70px rgba(122, 7, 26, 0.35) !important;
   z-index: 9999 !important;
   color: var(--bet-ink) !important;
 }
@@ -925,7 +927,7 @@ textarea::placeholder {
   display: flex !important;
   gap: 10px !important;
   padding: 11px 14px !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: none !important;
   border-bottom: 1px solid var(--bet-line) !important;
   color: var(--bet-ink) !important;
@@ -938,7 +940,7 @@ textarea::placeholder {
 .ntf-item-ico {
   width: 32px !important;
   height: 32px !important;
-  background: #edf5ef !important;
+  background: #2a0d14 !important;
   border-radius: 10px !important;
   display: flex !important;
   align-items: center !important;
@@ -971,7 +973,7 @@ textarea::placeholder {
 
 .ntf-item-time {
   font-size: 10px !important;
-  color: #8aa096 !important;
+  color: #8b8b96 !important;
 }
 
 .ntf-unread-dot {
@@ -1007,7 +1009,7 @@ textarea::placeholder {
 .support-inbox-title .off-tag {
   color: var(--bet-green) !important;
   background: var(--bet-green-soft) !important;
-  border-color: #b9ddc8 !important;
+  border-color: #3b2a30 !important;
 }
 
 .support-layout {
@@ -1019,7 +1021,7 @@ textarea::placeholder {
 
 .thread-list,
 .thread-view {
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border: 1px solid var(--bet-line) !important;
   border-radius: 16px !important;
   overflow: hidden !important;
@@ -1036,7 +1038,7 @@ textarea::placeholder {
   gap: 10px !important;
   align-items: center !important;
   padding: 12px !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   color: var(--bet-ink) !important;
   border: none !important;
   border-bottom: 1px solid var(--bet-line) !important;
@@ -1097,7 +1099,7 @@ textarea::placeholder {
   min-height: 300px !important;
   overflow-y: auto !important;
   padding: 14px !important;
-  background: #f6faf7 !important;
+  background: #111116 !important;
 }
 
 .tv-body .sp-msg.admin .bubble {
@@ -1107,7 +1109,7 @@ textarea::placeholder {
 }
 
 .tv-body .sp-msg.user .bubble {
-  background: var(--bet-white);
+  background: var(--bet-surface);
   color: var(--bet-ink);
   border: 1px solid var(--bet-line);
 }
@@ -1116,7 +1118,7 @@ textarea::placeholder {
   display: flex !important;
   gap: 8px !important;
   padding: 12px !important;
-  background: var(--bet-white) !important;
+  background: var(--bet-surface) !important;
   border-top: 1px solid var(--bet-line) !important;
 }
 

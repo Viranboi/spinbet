@@ -471,3 +471,157 @@
     }
   }
 }
+
+/* ── RED / BLACK THEME ── */
+.wd-page.dm-page {
+  background: #09090b;
+  color: #f4f4f6;
+}
+
+.wd-page {
+  .dm-header {
+    background: rgba(15, 15, 18, 0.94);
+    border-bottom-color: #2b2b33;
+
+    .dm-back {
+      color: #f4f4f6;
+      background: #1a1a20;
+
+      &:hover { background: #26262e; }
+    }
+
+    .dm-title { color: #ffffff; }
+    .wd-head-sub { color: #a1a1aa; }
+  }
+
+  .dm-card {
+    background: #141418;
+    border-color: #2b2b33;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+  }
+
+  .wd-bal {
+    background: linear-gradient(135deg, #2a0d14 0%, #141418 72%);
+    border-color: #5a1620;
+
+    span { color: #ff8a97; }
+    small { color: #a1a1aa; }
+    b { color: #ffffff; }
+  }
+
+  .wd-blocked {
+    background: #101014;
+    border-color: #2b2b33;
+
+    h3 { color: #ffffff; }
+    p { color: #a1a1aa; b { color: #ffffff; } }
+  }
+
+  .cd-step {
+    background: #141418;
+    border-color: #2b2b33;
+
+    &:focus-within {
+      border-color: #ff2d46;
+      box-shadow: 0 0 0 4px rgba(255, 45, 70, 0.16);
+    }
+  }
+
+  .cd-num {
+    background: #ff2d46;
+    color: #ffffff;
+    box-shadow: 0 2px 10px rgba(255, 45, 70, 0.4);
+  }
+
+  .cd-step-body h3 { color: #ffffff; }
+  .cd-note { color: #a1a1aa; }
+
+  .cd-custom {
+    background: #0f0f13;
+    border-color: #2b2b33;
+
+    &:focus-within {
+      background: #141418;
+      border-color: #ff2d46;
+    }
+
+    span { color: #a1a1aa; }
+    input { color: #ffffff; }
+  }
+
+  .cd-chip {
+    background: #1a1a20;
+    border-color: #2b2b33;
+    color: #d4d4d8;
+
+    &:hover {
+      border-color: #ff2d46;
+      color: #ffffff;
+    }
+
+    &.on {
+      background: #ff2d46;
+      border-color: #ff2d46;
+      color: #ffffff;
+      box-shadow: 0 3px 12px rgba(255, 45, 70, 0.35);
+    }
+  }
+
+  .wd-phone-badge {
+    background: #2a0d14;
+    border-color: #5a1620;
+    color: #ff8a97;
+  }
+
+  .opm-search {
+    background: #0f0f13;
+    border-color: #2b2b33;
+    color: #ffffff;
+
+    &:focus {
+      background: #141418;
+      border-color: #ff2d46;
+      box-shadow: 0 0 0 4px rgba(255, 45, 70, 0.16);
+    }
+
+    &::placeholder { color: #6b6b76; }
+  }
+
+  .wd-review-note {
+    background: #101014;
+    border-color: #2b2b33;
+    color: #a1a1aa;
+
+    b { color: #f4f4f6; }
+  }
+
+  .dm-deposit-btn {
+    background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+    color: #ffffff;
+    box-shadow: 0 8px 22px rgba(255, 45, 70, 0.35);
+  }
+
+  .wd-history {
+    h4 { color: #d4d4d8; }
+
+    .wd-row {
+      background: #101014;
+      border-color: #2b2b33;
+      color: #d4d4d8;
+
+      .wd-status {
+        background: #2a0d14;
+        color: #ff8a97;
+        border-color: #5a1620;
+      }
+    }
+  }
+
+  .dm-login-gate {
+    background: #141418;
+    border-color: #2b2b33;
+
+    h2 { color: #ffffff; }
+    p { color: #a1a1aa; }
+  }
+}
