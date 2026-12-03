@@ -2,7 +2,7 @@ import React, { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../auth/AuthContext";
 import AuthModal from "../auth/AuthModal";
-import { Menu as MenuIcon, Search } from "lucide-react";
+import { ArrowRight, BadgeCheck, Headphones, LockKeyhole, Menu as MenuIcon, Search, ShieldCheck, Sparkles, Zap } from "lucide-react";
 import Header from "../components/qwin/Header";
 import { openSupportChat } from "../components/SupportChat";
 import { CASINO_GAMES, type CasinoGame } from "./casinoGames";
@@ -65,9 +65,28 @@ const CRASH_VARIANT_GRADIENTS = [
   "linear-gradient(135deg,#14b8a6,#5eead4)",
 ];
 
+const TRUST_ITEMS = [
+  { icon: LockKeyhole, title: "MTN MoMo payouts", sub: "Fast local withdrawals" },
+  { icon: ShieldCheck, title: "Provably fair", sub: "Verify every round" },
+  { icon: BadgeCheck, title: "Secure sessions", sub: "Protected accounts" },
+  { icon: Headphones, title: "24/7 support", sub: "Live chat on site" },
+];
+
 function GameThumb({ g, onClick }: { g: CasinoGame; onClick: () => void }) {
   return (
-    <div className="ref-card" onClick={onClick}>
+    <div
+      className="ref-card"
+      role="button"
+      tabIndex={0}
+      aria-label={`Play ${g.name}`}
+      onClick={onClick}
+      onKeyDown={(e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          onClick();
+        }
+      }}
+    >
       <div className="ref-art" style={{ background: g.gradient }}>
         <span className="ref-emoji">{g.icon}</span>
         {g.thumb && (
@@ -122,6 +141,9 @@ export default function HomePage() {
   const homeGames = FEATURED_HOME_IDS.map((id) => CASINO_GAMES.find((g) => g.id === id)).filter(
     (g): g is CasinoGame => !!g && matchQuery(g)
   );
+  const continueGames = ["aviator", "redline", "afterburn"]
+    .map((id) => CASINO_GAMES.find((g) => g.id === id))
+    .filter((g): g is CasinoGame => !!g);
 
   function play(g: CasinoGame) {
     if (g.id === "aviator") { goSkyLift(); return; }
@@ -184,28 +206,75 @@ export default function HomePage() {
         <aside className="sb-left">{sideNav}</aside>
 
         <main className="sb-main">
-          {/* ===== 3 promo banners ===== */}
-          <section className="sb-banners">
-            <div className="sb-banner">
-              <div className="sb-banner-kicker">BET365 EXCLUSIVE</div>
-              <h2>MORE WAYS<br />TO WIN</h2>
-              <p>New drops every week with huge prizes</p>
-              <button className="sb-btn-gold" onClick={() => openAuth("register")}>Join Now</button>
-              <span className="sb-banner-art">🎰</span>
+          <section className="hp-hero-wrap" aria-label="Welcome and promotions">
+            <div className="hp-hero">
+              <div className="hp-hero-copy">
+                <span className="hp-eyebrow"><Sparkles size={13} /> BET365 • RED / BLACK EDITION</span>
+                <h1>Own the fall.<br /><em>Cash out before the crash.</em></h1>
+                <p>Server-authoritative SkyLift odds, ten instant local crash variants, and MTN MoMo payouts — all in one sharp, fast lobby.</p>
+                <div className="hp-hero-actions">
+                  <button className="hp-btn primary" type="button" onClick={goSkyLift}>Play SkyLift <ArrowRight size={16} /></button>
+                  <button className="hp-btn secondary" type="button" onClick={() => navigate("/promotions")}>See promotions</button>
+                </div>
+                <div className="hp-hero-meta">
+                  <span><ShieldCheck size={14} /> Provably fair</span>
+                  <span><Zap size={14} /> Instant local play</span>
+                  <span><Headphones size={14} /> 24/7 support</span>
+                </div>
+              </div>
+              <div className="hp-hero-art" aria-hidden="true">
+                <div className="hp-grid-lines" />
+                <div className="hp-orbit one" />
+                <div className="hp-orbit two" />
+                <svg className="hp-chart" viewBox="0 0 320 150" preserveAspectRatio="none">
+                  <path d="M0 135 C50 132 70 115 105 92 C135 72 160 80 188 48 C214 18 245 30 320 8" />
+                </svg>
+                <span className="hp-plane">✈</span>
+                <span className="hp-multiplier">12.48×</span>
+                <span className="hp-crash-label">CRASH</span>
+              </div>
             </div>
-            <div className="sb-banner">
-              <div className="sb-banner-kicker">PRAGMATIC PLAY</div>
-              <h2>PROVIDER<br />SPOTLIGHT</h2>
-              <p>Gates of Olympus &amp; Sweet Bonanza</p>
-              <button className="sb-btn-ghost" onClick={() => { setActiveTab("Provider Spotlight"); }}>Play Now</button>
-              <span className="sb-banner-art">🏆</span>
+            <div className="hp-promo-stack">
+              <button className="hp-promo-card accent" type="button" onClick={() => openAuth("register")}>
+                <span>NEW PLAYER BOOST</span>
+                <strong>Up to 100% welcome credit</strong>
+                <small>Join in under 60 seconds</small>
+                <i>Claim offer <ArrowRight size={13} /></i>
+              </button>
+              <button className="hp-promo-card" type="button" onClick={() => navigate("/promotions")}>
+                <span>WEDNESDAY DROPS</span>
+                <strong>Free spins every week</strong>
+                <small>Active for verified players</small>
+                <i>View drops <ArrowRight size={13} /></i>
+              </button>
             </div>
-            <div className="sb-banner">
-              <div className="sb-banner-kicker">EVERY WEDNESDAY</div>
-              <h2>WEEKLY<br />FREE SPINS</h2>
-              <p>Deposit &amp; get rewarded on bet365</p>
-              <button className="sb-btn-ghost" onClick={() => navigate("/promotions")}>Learn More</button>
-              <span className="sb-banner-art">🪙</span>
+          </section>
+
+          <section className="hp-trust" aria-label="Why players choose BET365">
+            {TRUST_ITEMS.map((item) => {
+              const Icon = item.icon;
+              return (
+                <div className="hp-trust-item" key={item.title}>
+                  <span className="hp-trust-ico"><Icon size={17} /></span>
+                  <span><b>{item.title}</b><small>{item.sub}</small></span>
+                </div>
+              );
+            })}
+          </section>
+
+          <section className="hp-continue">
+            <div className="sb-section-head">
+              <h3>Pick up where you left off</h3>
+              <button type="button" onClick={() => navigate("/casino")}>Your library</button>
+            </div>
+            <div className="hp-continue-grid">
+              {continueGames.map((g) => (
+                <button className="hp-continue-card" key={g.id} type="button" onClick={() => play(g)}>
+                  <span className="hp-continue-art">{g.icon}</span>
+                  <span className="hp-continue-copy"><b>{g.name}</b><small>{g.provider}</small></span>
+                  <span className="hp-continue-cta">Resume <ArrowRight size={13} /></span>
+                </button>
+              ))}
             </div>
           </section>
 
@@ -270,14 +339,24 @@ export default function HomePage() {
                     </div>
                   </div>
                   <div className="sp-odds">
-                    <button onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>1</i><em>{m.odds.home.toFixed(2)}</em></button>
-                    <button onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>X</i><em>{m.odds.draw.toFixed(2)}</em></button>
-                    <button onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>2</i><em>{m.odds.away.toFixed(2)}</em></button>
+                    <button aria-label={`Back ${m.homeTeam}`} onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>1</i><em>{m.odds.home.toFixed(2)}</em></button>
+                    <button aria-label="Back draw" onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>X</i><em>{m.odds.draw.toFixed(2)}</em></button>
+                    <button aria-label={`Back ${m.awayTeam}`} onClick={(e) => { e.stopPropagation(); navigate("/sports"); }}><i>2</i><em>{m.odds.away.toFixed(2)}</em></button>
                   </div>
                 </div>
               ))}
             </div>
-            {sportMatches.length === 0 && <div className="sb-empty">Loading matches…</div>}
+            {sportMatches.length === 0 && (
+              <div className="sp-grid hp-skeleton-grid" aria-hidden="true">
+                {Array.from({ length: 6 }).map((_, i) => (
+                  <div className="hp-skeleton-card" key={i}>
+                    <span />
+                    <span />
+                    <span />
+                  </div>
+                ))}
+              </div>
+            )}
             <button className="sb-see-more" onClick={() => navigate("/sports")}>
               SEE MORE — ALL SPORTS MATCHES
               <span>→</span>
