@@ -1,6 +1,6 @@
 .aviator-page {
   background:
-    radial-gradient(1200px 600px at 50% -10%, rgba(124, 58, 237, 0.25), transparent 60%),
+    radial-gradient(1200px 600px at 50% -10%, rgba(255, 45, 70, 0.2), transparent 60%),
     radial-gradient(900px 500px at 80% 110%, rgba(229, 9, 20, 0.18), transparent 60%),
     #07090f;
 }
@@ -10,7 +10,7 @@
   font-weight: 900;
   letter-spacing: -1px;
   text-shadow: 0 0 40px rgba(255, 255, 255, 0.25), 0 4px 16px rgba(0, 0, 0, 0.8);
-  background: linear-gradient(180deg, #ffffff 0%, #c4b5fd 100%);
+  background: linear-gradient(180deg, #ffffff 0%, #ffd7de 100%);
   -webkit-background-clip: text;
   background-clip: text;
   color: transparent;
@@ -27,7 +27,7 @@
 
 .aviator-page .crash-live-strip {
   background: rgba(10, 12, 20, 0.72);
-  border: 1px solid rgba(124, 58, 237, 0.35);
+  border: 1px solid rgba(255, 45, 70, 0.32);
   box-shadow: 0 8px 32px rgba(0, 0, 0, 0.5), 0 0 0 1px rgba(255, 255, 255, 0.04) inset;
   backdrop-filter: blur(14px);
   -webkit-backdrop-filter: blur(14px);
@@ -35,7 +35,7 @@
 
 .aviator-page .bet-control {
   background: linear-gradient(180deg, rgba(20, 26, 42, 0.85) 0%, rgba(12, 16, 28, 0.95) 100%);
-  border: 1px solid rgba(124, 58, 237, 0.22);
+  border: 1px solid rgba(255, 45, 70, 0.2);
   border-radius: 14px;
   box-shadow: 0 12px 40px rgba(0, 0, 0, 0.45), 0 0 0 1px rgba(255, 255, 255, 0.03) inset;
   backdrop-filter: blur(10px);
@@ -44,7 +44,7 @@
 }
 
 .aviator-page .bet-control:hover {
-  border-color: rgba(124, 58, 237, 0.45);
+  border-color: rgba(255, 45, 70, 0.42);
   box-shadow: 0 16px 48px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
 }
 
@@ -63,8 +63,8 @@
 }
 
 .aviator-page .btn-waiting {
-  background: linear-gradient(135deg, #7c3aed 0%, #a855f7 100%);
-  box-shadow: 0 6px 18px rgba(124, 58, 237, 0.35);
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  box-shadow: 0 6px 18px rgba(255, 45, 70, 0.32);
 }
 
 .aviator-page .navigation-switcher button {
@@ -82,7 +82,7 @@
 }
 
 .aviator-page .waiting-bar {
-  background: linear-gradient(90deg, #7c3aed 0%, #a855f7 50%, #ef4444 100%);
+  background: linear-gradient(90deg, #ff2d46 0%, #b80f27 50%, #ef4444 100%);
 }
 
 .aviator-page .flew-away {
@@ -109,14 +109,14 @@
 
 .aviator-page .spribe-splash .spribe-progress-bar {
   height: 100%;
-  background: linear-gradient(90deg, #7c3aed 0%, #a855f7 50%, #ef4444 100%);
+  background: linear-gradient(90deg, #ff2d46 0%, #b80f27 50%, #ef4444 100%);
   border-radius: 999px;
   transition: width 200ms ease;
-  box-shadow: 0 0 12px rgba(124, 58, 237, 0.6);
+  box-shadow: 0 0 12px rgba(255, 45, 70, 0.55);
 }
 
 .aviator-page .spribe-splash .spribe-progress-text {
-  color: #c4b5fd;
+  color: #ffd7de;
   font-size: 14px;
   font-weight: 700;
   letter-spacing: 1px;
@@ -128,4 +128,593 @@
   max-width: 300px;
   text-align: center;
   line-height: 1.4;
+}
+
+.aviator-page.aviator-page {
+  --av-bg: #070709;
+  --av-panel: #111116;
+  --av-panel-2: #19191f;
+  --av-line: #2b2b33;
+  --av-text: #f4f4f6;
+  --av-muted: #8b8b96;
+  --av-green: #22c55e;
+  --av-green-dark: #15803d;
+  --av-orange: #f59e0b;
+  --av-red: #ff2d46;
+  --av-blue: #ff6b7a;
+  --av-purple: #ff2d46;
+  --av-gold: #ff8a97;
+  background:
+    radial-gradient(1100px 600px at 50% -15%, rgba(255, 45, 70, 0.16), transparent 62%),
+    radial-gradient(800px 500px at 100% 100%, rgba(184, 15, 39, 0.12), transparent 60%),
+    linear-gradient(180deg, #0b0b0e 0%, #070709 100%);
+}
+
+.aviator-page.aviator-page .header-container {
+  background: linear-gradient(90deg, #0d0d10 0%, #1b0b10 52%, #0d0d10 100%) !important;
+  border-bottom: 1px solid rgba(255, 45, 70, 0.24) !important;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.38) !important;
+}
+
+.aviator-page.aviator-page .game-container {
+  gap: 10px;
+  padding: 8px 8px 0;
+}
+
+.aviator-page.aviator-page .info-board,
+.aviator-page.aviator-page .bets-block {
+  background: linear-gradient(180deg, rgba(21, 21, 27, 0.98) 0%, rgba(11, 11, 14, 0.98) 100%);
+  border: 1px solid #2b2b33;
+  border-radius: 16px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+}
+
+.aviator-page.aviator-page .stage-canvas {
+  border: 1px solid rgba(255, 45, 70, 0.28) !important;
+  border-radius: 20px !important;
+  background:
+    radial-gradient(circle at 50% 28%, rgba(255, 45, 70, 0.14), transparent 38%),
+    radial-gradient(circle at 18% 90%, rgba(255, 255, 255, 0.035), transparent 45%),
+    linear-gradient(180deg, #121216 0%, #08080b 100%) !important;
+  box-shadow:
+    0 26px 70px rgba(0, 0, 0, 0.58),
+    inset 0 0 80px rgba(255, 45, 70, 0.035),
+    inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.aviator-page.aviator-page .play-board-wrapper {
+  box-shadow: none;
+}
+
+.aviator-page.aviator-page .crash-container {
+  background:
+    radial-gradient(circle at 50% 30%, rgba(255, 45, 70, 0.14), transparent 40%),
+    radial-gradient(circle at 18% 90%, rgba(255, 255, 255, 0.03), transparent 42%),
+    linear-gradient(180deg, #121216 0%, #08080b 100%) !important;
+  border: 0 !important;
+}
+
+.aviator-page.aviator-page .crash-container::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 50% 50%, transparent 44%, rgba(0, 0, 0, 0.34) 100%),
+    linear-gradient(180deg, rgba(255, 45, 70, 0.04), transparent 26%);
+}
+
+.aviator-page.aviator-page .crash-container::before {
+  background-image:
+    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02) 1px, transparent 1px);
+  background-size: 38px 38px;
+}
+
+.sl-stage-hud {
+  position: absolute;
+  top: 14px;
+  left: 14px;
+  z-index: 7;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 10px 7px 7px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 12px;
+  background: rgba(9, 9, 12, 0.74);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  pointer-events: none;
+}
+
+.sl-stage-mark {
+  display: grid;
+  width: 26px;
+  height: 26px;
+  place-items: center;
+  border-radius: 8px;
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  color: #ffffff;
+  font-size: 14px;
+  box-shadow: 0 4px 14px rgba(255, 45, 70, 0.32);
+}
+
+.sl-stage-name {
+  color: #ffffff;
+  font-size: 10.5px;
+  font-weight: 900;
+  letter-spacing: 0.14em;
+}
+
+.sl-stage-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 3px;
+  padding: 4px 7px;
+  border: 1px solid rgba(34, 197, 94, 0.2);
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.12);
+  color: #6ee7a0;
+  font-size: 8.5px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+
+  i {
+    width: 5px;
+    height: 5px;
+    border-radius: 50%;
+    background: currentColor;
+    box-shadow: 0 0 8px currentColor;
+    animation: sl-pulse 1.4s ease-in-out infinite;
+  }
+
+  &.crashed {
+    border-color: rgba(255, 45, 70, 0.3);
+    background: rgba(255, 45, 70, 0.14);
+    color: #ff8a97;
+  }
+
+  &.next-round {
+    border-color: rgba(255, 255, 255, 0.12);
+    background: rgba(255, 255, 255, 0.08);
+    color: #d4d4d8;
+  }
+}
+
+.sl-fair-chip {
+  position: absolute;
+  left: 14px;
+  bottom: 12px;
+  z-index: 7;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 10px;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 999px;
+  background: rgba(9, 9, 12, 0.68);
+  color: #a1a1aa;
+  font-size: 9.5px;
+  font-weight: 700;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  pointer-events: none;
+}
+
+.sl-fair-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.8);
+}
+
+.aviator-page.aviator-page .crash-live-strip {
+  border-color: rgba(255, 45, 70, 0.24);
+  background: rgba(9, 9, 12, 0.74);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.aviator-page.aviator-page .crash-live-avatar {
+  border-color: #19191f;
+}
+
+.aviator-page.aviator-page .crash-badge-img {
+  opacity: 0.3;
+  filter: grayscale(1);
+}
+
+.aviator-page.aviator-page .waiting-sub {
+  color: #8b8b96;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.aviator-page.aviator-page .waiting-dots span {
+  background: #ff2d46;
+}
+
+.aviator-page.aviator-page .waiting-bar {
+  background: linear-gradient(90deg, #b80f27 0%, #ff2d46 100%) !important;
+  box-shadow: 0 0 12px rgba(255, 45, 70, 0.5);
+}
+
+.aviator-page.aviator-page .crashtext {
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.06em;
+}
+
+.aviator-page.aviator-page .result-history .stats .button {
+  border-color: #2b2b33;
+  background: #0b0b0e;
+}
+
+.aviator-page.aviator-page .result-history .payout .item {
+  padding: 4px 10px !important;
+  border: 1px solid rgba(255, 255, 255, 0.08);
+  border-radius: 999px !important;
+  background: rgba(255, 255, 255, 0.06) !important;
+  color: #d4d4d8 !important;
+  box-shadow: none !important;
+  font-size: 11px !important;
+  font-weight: 800 !important;
+}
+
+.aviator-page.aviator-page .result-history .payout .item.purple {
+  border-color: rgba(255, 45, 70, 0.2);
+  background: rgba(255, 45, 70, 0.12) !important;
+  color: #ff8a97 !important;
+}
+
+.aviator-page.aviator-page .result-history .payout .item.big {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%) !important;
+  color: #ffffff !important;
+  box-shadow: 0 4px 14px rgba(255, 45, 70, 0.32) !important;
+}
+
+.aviator-page.aviator-page .bubble-multiplier {
+  border: 1px solid rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.06);
+  color: #d4d4d8;
+  box-shadow: none;
+}
+
+.aviator-page.aviator-page .bubble-multiplier.purple {
+  border-color: rgba(255, 45, 70, 0.22);
+  background: rgba(255, 45, 70, 0.12);
+  color: #ff8a97;
+}
+
+.aviator-page.aviator-page .bubble-multiplier.big {
+  border-color: transparent;
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(255, 45, 70, 0.32);
+}
+
+.aviator-page.aviator-page .bet-control {
+  border: 1px solid rgba(255, 45, 70, 0.18);
+  border-radius: 18px;
+  background: linear-gradient(180deg, rgba(22, 22, 28, 0.98) 0%, rgba(11, 11, 14, 0.99) 100%);
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.54), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+}
+
+.aviator-page.aviator-page .bet-control .controls {
+  border: 0;
+  border-radius: 18px;
+  background: transparent;
+}
+
+.aviator-page.aviator-page .bet-control .navigation-switcher {
+  border: 1px solid #2b2b33;
+  border-radius: 11px;
+  background: #0b0b0e;
+  padding: 4px;
+}
+
+.aviator-page.aviator-page .bet-control .navigation-switcher button {
+  border-radius: 8px;
+  color: #8b8b96;
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.aviator-page.aviator-page .bet-control .navigation-switcher button.active {
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  color: #ffffff;
+  box-shadow: 0 4px 14px rgba(255, 45, 70, 0.3);
+}
+
+.aviator-page.aviator-page .spinner,
+.aviator-page.aviator-page .bet-spinner {
+  border-color: #2b2b33;
+  border-radius: 11px;
+  background: #0b0b0e;
+}
+
+.aviator-page.aviator-page .spinner .input input {
+  color: #ffffff;
+  font-size: 18px;
+  font-weight: 900;
+  font-variant-numeric: tabular-nums;
+}
+
+.aviator-page.aviator-page .bet-opt {
+  border: 1px solid #2b2b33;
+  border-radius: 9px;
+  background: #15151a;
+  color: #a1a1aa;
+  font-size: 10.5px;
+  font-weight: 800;
+}
+
+.aviator-page.aviator-page .bet-opt:hover {
+  border-color: rgba(255, 45, 70, 0.45);
+  background: rgba(255, 45, 70, 0.12);
+  color: #ffffff;
+  transform: translateY(-1px);
+}
+
+.aviator-page.aviator-page .btn-success {
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #22c55e 0%, #15803d 100%) !important;
+  color: #05130a !important;
+  box-shadow: 0 8px 22px rgba(34, 197, 94, 0.28) !important;
+}
+
+.aviator-page.aviator-page .btn-bet {
+  border-radius: 12px !important;
+  background: linear-gradient(180deg, #ffb020 0%, #f59e0b 100%) !important;
+  color: #241403 !important;
+  box-shadow: 0 8px 22px rgba(245, 158, 11, 0.28) !important;
+}
+
+.aviator-page.aviator-page .btn-success:hover,
+.aviator-page.aviator-page .btn-bet:hover {
+  filter: brightness(1.06);
+  transform: translateY(-1px);
+}
+
+.aviator-page.aviator-page .btn-danger {
+  border: 1px solid rgba(255, 45, 70, 0.3) !important;
+  border-radius: 12px !important;
+  background: #1b1114 !important;
+  color: #ff8a97 !important;
+}
+
+.aviator-page.aviator-page .btn-success label,
+.aviator-page.aviator-page .btn-bet label {
+  letter-spacing: 0.12em;
+}
+
+.aviator-page.aviator-page .btn-success .amount,
+.aviator-page.aviator-page .btn-bet .amount {
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0;
+  text-transform: none;
+}
+
+.aviator-page.aviator-page .input-switch {
+  border: 1px solid #3a3a44;
+  background: #2b2b33;
+}
+
+.aviator-page.aviator-page .input-switch:not(.off) {
+  border-color: rgba(255, 45, 70, 0.5);
+  background: linear-gradient(90deg, #b80f27 0%, #ff2d46 100%);
+}
+
+.aviator-page.aviator-page .modal-content {
+  border: 1px solid rgba(255, 45, 70, 0.22);
+  border-radius: 18px;
+  background: linear-gradient(180deg, #17171d 0%, #0d0d10 100%) !important;
+  box-shadow: 0 26px 80px rgba(0, 0, 0, 0.62);
+}
+
+.aviator-page.aviator-page .modal-header {
+  border-bottom: 1px solid #2b2b33;
+}
+
+.aviator-page.aviator-page .modal-footer {
+  border-top: 1px solid #2b2b33;
+}
+
+.aviator-page.aviator-page .modal .close {
+  border: 1px solid #2b2b33;
+  border-radius: 8px;
+  background: #111116;
+  color: #a1a1aa;
+}
+
+.aviator-page.aviator-page .spribe-splash {
+  background:
+    radial-gradient(circle at 50% 45%, rgba(255, 45, 70, 0.16), transparent 36%),
+    #070709;
+}
+
+.aviator-page.aviator-page .spribe-progress-bar {
+  background: linear-gradient(90deg, #b80f27 0%, #ff2d46 100%);
+  box-shadow: 0 0 14px rgba(255, 45, 70, 0.55);
+}
+
+.aviator-page.aviator-page .spribe-progress-text {
+  color: #ff8a97;
+}
+
+.sl-hotkeys {
+  display: flex;
+  justify-content: center;
+  gap: 18px;
+  padding: 7px 0 1px;
+  color: #6b6b76;
+  font-size: 10px;
+  font-weight: 600;
+
+  b {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 20px;
+    height: 18px;
+    margin-right: 5px;
+    padding: 0 5px;
+    border: 1px solid #2b2b33;
+    border-radius: 5px;
+    background: #111116;
+    color: #a1a1aa;
+    font-size: 9px;
+    font-weight: 900;
+    letter-spacing: 0.06em;
+  }
+}
+
+@keyframes sl-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
+
+@media (max-width: 900px) {
+  .aviator-page.aviator-page .game-container {
+    gap: 6px;
+    padding: 6px 6px 0;
+  }
+
+  .aviator-page.aviator-page .stage-canvas {
+    min-height: 300px;
+    border-radius: 16px !important;
+  }
+
+  .aviator-page.aviator-page .bet-control .controls {
+    padding: 10px;
+  }
+
+  .sl-stage-hud {
+    top: 10px;
+    left: 10px;
+    transform: scale(0.9);
+    transform-origin: top left;
+  }
+
+  .sl-fair-chip {
+    left: 10px;
+    bottom: 8px;
+    font-size: 9px;
+  }
+
+  .aviator-page.aviator-page .crash-live-strip {
+    right: 8px;
+    bottom: 8px;
+  }
+
+  .sl-hotkeys {
+    display: none;
+  }
+}
+
+@media (max-width: 600px) {
+  .aviator-page.aviator-page .stage-canvas {
+    min-height: 246px;
+  }
+
+  .aviator-page.aviator-page .crashtext {
+    font-size: clamp(46px, 15vw, 76px);
+  }
+
+  .aviator-page.aviator-page .bet-control {
+    min-width: 0;
+  }
+
+  .sl-fair-chip {
+    display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sl-stage-state i {
+    animation: none !important;
+  }
+}
+
+.sl-gate-wrap {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.sl-gate-card {
+  width: min(100%, 420px);
+  padding: 38px 30px;
+  border: 1px solid rgba(255, 45, 70, 0.24);
+  border-radius: 22px;
+  background:
+    radial-gradient(360px 220px at 50% 0%, rgba(255, 45, 70, 0.16), transparent 68%),
+    linear-gradient(180deg, #17171d 0%, #0c0c0f 100%);
+  box-shadow: 0 26px 76px rgba(0, 0, 0, 0.58), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+  text-align: center;
+}
+
+.sl-gate-icon {
+  display: grid;
+  width: 64px;
+  height: 64px;
+  margin: 0 auto 18px;
+  place-items: center;
+  border: 1px solid rgba(255, 45, 70, 0.26);
+  border-radius: 18px;
+  background: rgba(255, 45, 70, 0.1);
+  font-size: 30px;
+  box-shadow: 0 10px 28px rgba(255, 45, 70, 0.16);
+}
+
+.sl-gate-plane {
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  box-shadow: 0 12px 30px rgba(255, 45, 70, 0.28);
+}
+
+.sl-gate-title {
+  margin: 0 0 8px;
+  color: #ffffff;
+  font-size: 24px;
+  font-weight: 900;
+  letter-spacing: -0.03em;
+}
+
+.sl-gate-text {
+  margin: 0 auto 22px;
+  max-width: 300px;
+  color: #a1a1aa;
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.sl-gate-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  padding: 0 26px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 11px;
+  background: linear-gradient(135deg, #ff2d46 0%, #b80f27 100%);
+  color: #ffffff;
+  font-size: 13px;
+  font-weight: 900;
+  letter-spacing: 0.06em;
+  cursor: pointer;
+  box-shadow: 0 10px 26px rgba(255, 45, 70, 0.28);
+
+  &:hover {
+    filter: brightness(1.06);
+    transform: translateY(-1px);
+  }
 }

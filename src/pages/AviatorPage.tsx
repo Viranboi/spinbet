@@ -19,38 +19,12 @@ function BlockedConnection() {
   return (
     <div className="main-container">
       <Header />
-      <div className="game-container">
-        <div
-          style={{
-            flex: 1,
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            padding: 40,
-            textAlign: "center",
-            color: "#fff",
-          }}
-        >
-          <div style={{ fontSize: 56 }}>📡</div>
-          <h2 style={{ marginTop: 16 }}>Connection lost</h2>
-          <p style={{ marginTop: 8, color: "#9aa3b5", fontSize: 16 }}>
-            Your connection are not stable. Please check your internet and try again.
-          </p>
-          <button
-            style={{
-              marginTop: 24,
-              padding: "12px 40px",
-              borderRadius: 10,
-              border: 0,
-              background: "#e0261b",
-              color: "#fff",
-              fontWeight: 800,
-              fontSize: 16,
-              cursor: "pointer",
-            }}
-            onClick={() => window.location.reload()}
-          >
+      <div className="game-container sl-gate-wrap">
+        <div className="sl-gate-card">
+          <div className="sl-gate-icon">📡</div>
+          <h2 className="sl-gate-title">Connection lost</h2>
+          <p className="sl-gate-text">Your connection is not stable. Check your internet and try again.</p>
+          <button className="sl-gate-btn" onClick={() => window.location.reload()}>
             RETRY
           </button>
         </div>
@@ -126,12 +100,12 @@ function SkyLiftGate({ gameName }: { gameName: string }) {
     return (
       <div className="main-container">
         <Header title={gameName} />
-        <div className="game-container" style={{ justifyContent: "center", alignItems: "center" }}>
-          <div style={{ background: "#1a1d24", padding: 32, borderRadius: 12, textAlign: "center", color: "#fff", maxWidth: 360 }}>
-            <div style={{ fontSize: 48, marginBottom: 12 }}>✈️</div>
-            <h3 style={{ marginBottom: 8 }}>Login required</h3>
-            <p style={{ color: "#9aa3b5", marginBottom: 16 }}>Create an account or log in to play {gameName}.</p>
-            <button onClick={() => navigate("/casino")} style={{ padding: "10px 20px", borderRadius: 8, border: 0, background: "#333", color: "#fff", cursor: "pointer" }}>Browse Casino</button>
+        <div className="game-container sl-gate-wrap">
+          <div className="sl-gate-card">
+            <div className="sl-gate-icon sl-gate-plane">✈️</div>
+            <h3 className="sl-gate-title">Login required</h3>
+            <p className="sl-gate-text">Create an account or log in to play {gameName}.</p>
+            <button className="sl-gate-btn" onClick={() => navigate("/casino")}>Browse Casino</button>
           </div>
         </div>
         <AuthModal isOpen={authOpen} onClose={() => { setAuthOpen(false); navigate("/casino"); }} initialMode="register" />

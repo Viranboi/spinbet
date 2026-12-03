@@ -99,6 +99,11 @@ export default function Main() {
           }
         </div>
       </div>
+      <div className="sl-hotkeys" aria-label="Keyboard shortcuts">
+        <span><b>SPACE</b> Cash out</span>
+        <span><b>B</b> Bet</span>
+        <span><b>N</b> Second bet</span>
+      </div>
     </div>
   );
 }

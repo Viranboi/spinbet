@@ -3,7 +3,7 @@ import React from "react";
 import "./crash.scss";
 import Context from "../../context";
 import { playCrashSound, playWaitingTick, startRoundMusic, fadeOutMusic, playVariantCue } from "../../sounds";
-import { isSkyLiftVariant } from "../../crashOdds";
+import { getCrashVariant, isSkyLiftVariant } from "../../crashOdds";
 
 let currentFlag = 0;
 
@@ -24,6 +24,9 @@ function buildFlightPath(w: number, h: number, p: number) {
 export default function WebGLStarter() {
   const { GameState, currentNum, time, unityState, myUnityContext, setCurrentTarget, gameVariant } =
     React.useContext(Context);
+  const stageName = (getCrashVariant(gameVariant)?.name || "SkyLift").toUpperCase();
+  const stageStatus = GameState === "PLAYING" ? "LIVE" : GameState === "GAMEEND" ? "CRASHED" : "NEXT ROUND";
+  const fairnessLabel = isSkyLiftVariant(gameVariant) ? "Provably fair · server odds" : "Provably fair · local device";
   const [target, setTarget] = React.useState(1);
   const [waiting, setWaiting] = React.useState(0);
   const [flag, setFlag] = React.useState(1);
@@ -234,6 +237,16 @@ export default function WebGLStarter() {
           <span className="burst-particle p1" /><span className="burst-particle p2" /><span className="burst-particle p3" /><span className="burst-particle p4" />
         </div>
       </div>
+      <div className="sl-stage-hud" aria-hidden="true">
+        <span className="sl-stage-mark">✈</span>
+        <span className="sl-stage-name">{stageName}</span>
+        <span className={`sl-stage-state ${stageStatus.toLowerCase().replace(" ", "-")}`}>
+          <i /> {stageStatus}
+        </span>
+      </div>
+      <div className="sl-fair-chip" aria-hidden="true">
+        <span className="sl-fair-dot" /> {fairnessLabel}
+      </div>
       <div className="crash-live-strip">
         <div className="crash-live-avatars">
           <div className="crash-live-avatar"><img src={avatarSets.current[avatarIdx][0]} alt="" /></div>
@@ -251,7 +264,7 @@ export default function WebGLStarter() {
             </div>
           </div>
         ) : GameState === "GAMEEND" ? (
-          <div className="crashtext red">
+          <div className="crashtext red" role="status" aria-live="polite" aria-atomic="true">
             <div className="flew-away">FLEW AWAY!</div>
             <div>
               {Number(currentNum).toFixed(2)}{" "}
@@ -266,7 +279,7 @@ export default function WebGLStarter() {
               className="crash-badge-img"
             />
             <div className="crash-badge-content">
-              <div className="crash-badge-waiting">
+              <div className="crash-badge-waiting" role="status" aria-live="polite">
                 <div className="waiting-sub">Next round starts soon</div>
                 <div className="waiting-dots">
                   <span></span>
