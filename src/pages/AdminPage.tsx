@@ -25,7 +25,6 @@ import {
   sendNotification,
 } from "../p2p/notifications";
 import { isBlocked, setBlocked, subscribeRestrictions } from "../p2p/restrictions";
-import { playIncomingCallSound } from "../sounds";
 import "./AdminPage.scss";
 
 import { useAuth } from "../auth/AuthContext";
@@ -1295,24 +1294,7 @@ function RecentOrders() {
   );
 }
 
-interface LiveDeposit {
-  id: string;
-  uid: string;
-  userId: string;
-  userName: string;
-  email: string;
-  phone: string;
-  amountRwf: number;
-  amountUsd: number;
-  status: string;
-  paidDeclared: boolean;
-  paidDeclaredAt?: number;
-  createdAt: number;
-  expiresAt: number;
-  codeRequired: boolean;
-  codeVerified: boolean;
-  code?: string;
-}
+
 
 function NardoPaySubmissions() {
   const [items, setItems] = useState<any[]>([]);
