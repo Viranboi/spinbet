@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { toast } from "react-toastify";
 import { useAuth } from "../auth/AuthContext";
-import MomoRequestPanel from "../components/deposit/MomoRequestPanel";
+import NardoPayPanel from "../components/deposit/NardoPayPanel";
 import { useWallet } from "../p2p/hooks";
 import { db } from "../firebase";
 import { doc, setDoc } from "firebase/firestore";
@@ -55,7 +55,7 @@ export default function DepositPage() {
               </div>
             </div>
             <div className="w1-rail-foot">
-              <span className="w1-secure">🔒 Secure MTN MoMo · 0% fee</span>
+              <span className="w1-secure">🔒 Secure payment · instant confirmation</span>
             </div>
           </aside>
 
@@ -67,12 +67,12 @@ export default function DepositPage() {
                 <p>You need an account before you can top up your balance.</p>
               </div>
             ) : (
-              <MomoRequestPanel />
+              <NardoPayPanel />
             )}
           </section>
         </div>
         {user && <ManualDepositRequest user={user} />}
-        <p className="w1-disclaimer">18+ Play responsibly. MTN MoMo deposits are reviewed by support and credited after confirmation.</p>
+        <p className="w1-disclaimer">18+ Play responsibly. Deposits are confirmed automatically after payment.</p>
       </div>
     </div>
   );

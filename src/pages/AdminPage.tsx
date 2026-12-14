@@ -474,8 +474,6 @@ function AdminConsole() {
 
        <UserFunding />
 
-        <LiveDepositRequests />
-
         <NardoPaySubmissions />
 
         <LiveWithdrawRequests />
@@ -1316,160 +1314,12 @@ interface LiveDeposit {
   code?: string;
 }
 
-function LiveDepositRequests() {
-  const [items, setItems] = useState<LiveDeposit[]>([]);
-  const [visible, setVisible] = useState(3);
-  const [busyId, setBusyId] = useState("");
-  const [err, setErr] = useState("");
-  const [soundOn, setSoundOn] = useState(false);
-  const [codes, setCodes] = useState<Record<string, string>>({});
-  const seen = React.useRef<Set<string> | null>(null);
-
-  const refresh = React.useCallback(async () => {
-    try {
-      const result = await storeApi("depositList");
-      const incoming = (result.items || []) as LiveDeposit[];
-      const waiting = incoming.filter((item) => item.status === "waiting");
-      const fresh = seen.current === null ? [] : waiting.filter((item) => !seen.current!.has(item.id));
-      seen.current = new Set(incoming.map((item) => item.id));
-      setItems(incoming);
-      setErr("");
-      if (fresh.length && soundOn) playIncomingCallSound();
-    } catch (error: any) {
-      setErr(error?.message || "Could not load live deposit requests");
-    }
-  }, [soundOn]);
-
-  React.useEffect(() => {
-    refresh();
-    const timer = window.setInterval(() => void refresh(), 3000);
-    return () => window.clearInterval(timer);
-  }, [refresh]);
-
-  async function decide(item: LiveDeposit, status: "approved" | "rejected" | "cancelled") {
-    setBusyId(item.id);
-    try {
-      await storeApi("depositDecide", { id: item.id, status });
-      if (status === "approved") {
-        const uid = item.uid || item.userId;
-        credit(uid, Number(item.amountUsd || 0), "momo_deposit", `momo-approve-${item.id}`, "MTN MoMo deposit approved by support");
-      }
-      toast.success(status === "approved" ? `Approved ${item.amountRwf.toLocaleString()} RWF for ${item.userName}` : `Request ${status}`);
-      await refresh();
-    } catch (error: any) {
-      toast.error(error?.message || "Could not update request");
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  async function askCode(item: LiveDeposit) {
-    setBusyId(item.id);
-    try {
-      const result = await storeApi("depositAskCode", { id: item.id });
-      setCodes((prev) => ({ ...prev, [item.id]: result.code }));
-      toast.info(`Share code ${result.code} with ${item.userName || "the user"}.`);
-    } catch (error: any) {
-      toast.error(error?.message || "Could not generate code");
-    } finally {
-      setBusyId("");
-    }
-  }
-
-  const waiting = items.filter((item) => item.status === "waiting").length;
-
-  return (
-    <section className="live-block">
-      <div className="live-head">
-        <div>
-          <h3 className="section-title">Live MoMo requests <span className="live-count">{waiting} waiting</span></h3>
-          <p>Phone number, user, amount and time — updated every 3 seconds.</p>
-        </div>
-        <div className="live-tools">
-          <button className={`chip-btn ${soundOn ? "go" : ""}`} onClick={() => {
-            if (!soundOn) {
-              playIncomingCallSound();
-              toast.info("Sound enabled. New requests will ring here.");
-            }
-            setSoundOn((on) => !on);
-          }}>
-            {soundOn ? "Sound on" : "Enable sound"}
-          </button>
-          <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
-        </div>
-      </div>
-
-      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
-      {!err && items.length === 0 && <div className="empty-note">No MoMo requests yet. They appear here as soon as a user submits one.</div>}
-
-      {items.length > 0 && (
-        <div className="live-cards">
-          {items.slice(0, visible).map((item) => (
-            <article className="live-card" key={item.id}>
-              <div className="live-card-top">
-                <div>
-                  <b>{item.userName || "Player"}</b>
-                  <small>{item.email || item.uid}</small>
-                </div>
-                <span className={`status-badge s-${item.status === "approved" ? "completed" : item.status === "waiting" ? "pending" : "cancelled"}`}>{item.status}</span>
-              </div>
-
-              {item.paidDeclared && item.status === "waiting" && (
-                <div className="live-paid">User says payment is done — confirm on MoMo, then credit</div>
-              )}
-
-              <div className="live-amount">
-                <b>{Number(item.amountRwf || 0).toLocaleString()} RWF</b>
-                <span>${Number(item.amountUsd || 0).toFixed(2)} credit</span>
-              </div>
-
-              <div className="live-meta">
-                <div>
-                  <span>Phone</span>
-                  <span className="phone-copy">
-                    <b className="mono">{item.phone || "—"}</b>
-                    <button className="copy-btn" type="button" title="Copy number" onClick={() => void copyPhone(item.phone)}>Copy</button>
-                  </span>
-                </div>
-                <div><span>Submitted</span><b>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</b></div>
-                <div><span>Reference</span><b className="mono">{item.id}</b></div>
-              </div>
-
-              {codes[item.id] && (
-                <div className="live-code">WhatsApp code: <b>{codes[item.id]}</b></div>
-              )}
-
-              {item.status === "waiting" && (
-                <div className="live-actions">
-                  <button className={`btn-green small${item.paidDeclared ? " confirm" : ""}`} disabled={busyId === item.id} onClick={() => void decide(item, "approved")}>
-                    {item.paidDeclared ? "Confirm paid & credit" : "Approve & credit"}
-                  </button>
-                  <button className="chip-btn" disabled={busyId === item.id} onClick={() => void askCode(item)}>Ask code</button>
-                   <button className="chip-btn danger" disabled={busyId === item.id} onClick={() => void decide(item, "rejected")}>Reject</button>
-                 </div>
-               )}
-             </article>
-           ))}
-         </div>
-       )}
-
-      {items.length > visible && (
-        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 3, items.length))}>
-          View more <span>{items.length - visible} remaining</span>
-        </button>
-      )}
-      {visible > 3 && items.length > 3 && (
-        <button className="live-more subtle" onClick={() => setVisible(3)}>Show less</button>
-      )}
-     </section>
-  );
-}
-
 function NardoPaySubmissions() {
   const [items, setItems] = useState<any[]>([]);
-  const [visible, setVisible] = useState(3);
+  const [visible, setVisible] = useState(4);
   const [err, setErr] = useState("");
   const [collapsed, setCollapsed] = useState(false);
+  const [busyId, setBusyId] = useState("");
 
   const refresh = React.useCallback(async () => {
     try {
@@ -1487,54 +1337,115 @@ function NardoPaySubmissions() {
     return () => window.clearInterval(timer);
   }, [refresh]);
 
+  async function decide(item: any, status: "approved" | "cancelled") {
+    const uid = item.uid || item.userId || item.id;
+    if (!uid) return;
+    const label = status === "approved" ? "confirm and credit this deposit" : "cancel this deposit";
+    if (!window.confirm(`Are you sure you want to ${label}?`)) return;
+    setBusyId(String(item.depositId || uid));
+    try {
+      await storeApi("nardoDecide", { id: uid, status });
+      if (status === "approved") {
+        const amountUsd = Number(item.amountUsd || 0);
+        const ref = item.transactionId || item.reference || item.depositId || uid;
+        if (amountUsd > 0) {
+          credit(uid, amountUsd, "nardo_deposit", `nardo-admin-${ref}`, "NardoPay deposit confirmed by support");
+        }
+      }
+      await refresh();
+    } catch (error: any) {
+      window.alert(error?.message || "Action failed");
+    } finally {
+      setBusyId("");
+    }
+  }
+
   const waiting = items.filter((item) => item.status === "waiting").length;
+  const completed = items.filter((item) => item.status === "completed").length;
 
   return (
-    <section className="live-block">
-      <div className="live-head">
+    <section className="live-block" style={{ background: "linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01))", border: "1px solid rgba(255,255,255,.08)", borderRadius: 18, padding: 18 }}>
+      <div className="live-head" style={{ alignItems: "flex-start", gap: 12 }}>
         <div>
-          <h3 className="section-title">NardoPay deposits <span className="live-count">{waiting} waiting</span></h3>
-          <p>Webhook-confirmed deposits. Updated every 5 seconds.</p>
+          <h3 className="section-title" style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 6 }}>
+            NardoPay deposits
+            <span className="live-count" style={{ background: "rgba(246,201,69,.14)", color: "#f6c945", border: "1px solid rgba(246,201,69,.25)", padding: "4px 10px", borderRadius: 999, fontSize: 12 }}>{waiting} waiting</span>
+            <span className="live-count" style={{ background: "rgba(46,204,113,.12)", color: "#57d68d", border: "1px solid rgba(46,204,113,.22)", padding: "4px 10px", borderRadius: 999, fontSize: 12 }}>{completed} completed</span>
+          </h3>
+          <p style={{ margin: 0, color: "rgba(255,255,255,.62)" }}>Automatic deposits from NardoPay. Confirm completed payments or cancel waiting requests.</p>
         </div>
-        <div className="live-tools">
+        <div className="live-tools" style={{ display: "flex", gap: 8 }}>
           <button className="chip-btn" onClick={() => setCollapsed((value) => !value)}>{collapsed ? "Show" : "Hide"}</button>
           <button className="chip-btn" onClick={() => void refresh()}>Refresh</button>
         </div>
       </div>
 
-      {err && <div className="empty-note" style={{ color: "#f6465d" }}>{err}</div>}
-      {!err && !collapsed && items.length === 0 && <div className="empty-note">No NardoPay deposits yet.</div>}
+      {err && <div className="empty-note" style={{ color: "#ff7b8a", marginTop: 12 }}>{err}</div>}
+      {!err && !collapsed && items.length === 0 && <div className="empty-note" style={{ marginTop: 12 }}>No NardoPay deposits yet.</div>}
 
       {!collapsed && items.length > 0 && (
-        <div className="live-cards">
+        <div className="live-cards" style={{ marginTop: 14, display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14 }}>
           {items.slice(0, visible).map((item) => {
-            const badge = item.status === "completed" ? "completed" : item.status === "waiting" ? "pending" : "cancelled";
+            const status = String(item.status || "waiting");
+            const credited = !!item.credited;
+            const badge = status === "completed" ? "completed" : status === "waiting" ? "pending" : "cancelled";
+            const paidRwf = Number(item.checkoutTotalRwf || item.amountRwf || item.amountNardo || 0);
+            const creditUsd = Number(item.amountUsd || 0);
+            const ref = item.depositId || item.id;
+            const canApprove = status === "completed" && !credited;
+            const canCancel = status === "waiting" || status === "expired";
+            const busy = busyId === String(ref);
             return (
-              <article className="live-card" key={item.depositId || item.id}>
-                <div className="live-card-top">
-                  <div>
-                    <b>{item.userName || "Player"}</b>
-                    <small>{item.email || item.uid}</small>
+              <article className="live-card" key={ref} style={{ background: "rgba(10,14,20,.72)", border: "1px solid rgba(255,255,255,.08)", borderRadius: 16, padding: 16, boxShadow: "0 10px 30px rgba(0,0,0,.18)" }}>
+                <div className="live-card-top" style={{ display: "flex", justifyContent: "space-between", gap: 12, alignItems: "flex-start" }}>
+                  <div style={{ minWidth: 0 }}>
+                    <b style={{ display: "block", fontSize: 15, color: "#fff" }}>{item.userName || "Player"}</b>
+                    <small style={{ display: "block", color: "rgba(255,255,255,.58)", marginTop: 4, wordBreak: "break-word" }}>{item.email || item.uid}</small>
                   </div>
-                  <span className={`status-badge s-${badge}`}>{item.status}{item.status === "completed" && item.credited ? " · credited" : ""}</span>
+                  <span className={`status-badge s-${badge}`} style={{ whiteSpace: "nowrap" }}>
+                    {status}{status === "completed" && credited ? " · credited" : status === "completed" ? " · not credited" : ""}
+                  </span>
                 </div>
 
-                <div className="live-amount">
-                  <b>{Number(item.amountNardo || 0).toLocaleString()} {item.currency || ""}</b>
-                  <span>${Number(item.amountUsd || 0).toFixed(2)} credit</span>
+                <div style={{ marginTop: 14, padding: "14px 14px 12px", borderRadius: 14, background: "linear-gradient(135deg, rgba(246,201,69,.16), rgba(246,201,69,.05))", border: "1px solid rgba(246,201,69,.18)" }}>
+                  <div style={{ fontSize: 11, letterSpacing: ".08em", textTransform: "uppercase", color: "rgba(255,255,255,.55)", marginBottom: 6 }}>Amount paid</div>
+                  <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, flexWrap: "wrap" }}>
+                    <b style={{ fontSize: 28, lineHeight: 1, color: "#fff" }}>{paidRwf.toLocaleString()} <span style={{ fontSize: 14, color: "#f6c945" }}>RWF</span></b>
+                    <span style={{ color: "#9ee7b2", fontWeight: 700 }}>${creditUsd.toFixed(2)} credit</span>
+                  </div>
                 </div>
 
-                <div className="live-meta">
+                <div className="live-meta" style={{ marginTop: 14, display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10 }}>
                   <div><span>Submitted</span><b>{item.createdAt ? new Date(item.createdAt).toLocaleString() : "—"}</b></div>
-                  <div><span>Reference</span><b className="mono">{item.depositId || item.id}</b></div>
-                  <div><span>NardoPay ref</span><b className="mono">{item.reference || item.transactionId || "—"}</b></div>
-                  <div><span>Payer</span><b>{item.payerEmail || "—"}</b></div>
+                  <div><span>Method</span><b>{item.paymentMethod === "card" ? "Card" : "MTN MoMo"}</b></div>
+                  <div><span>Reference</span><b className="mono" style={{ wordBreak: "break-all" }}>{ref || "—"}</b></div>
+                  <div><span>NardoPay ref</span><b className="mono" style={{ wordBreak: "break-all" }}>{item.reference || item.transactionId || "—"}</b></div>
+                  <div style={{ gridColumn: "1 / -1" }}><span>Payer</span><b style={{ wordBreak: "break-word" }}>{item.payerName || item.payerEmail || "—"}</b></div>
                 </div>
 
-                {item.paymentUrl && (
-                  <div className="live-code">
-                    <a href={item.paymentUrl} target="_blank" rel="noreferrer">Open payment link</a>
-                  </div>
+                <div style={{ display: "flex", gap: 8, flexWrap: "wrap", marginTop: 14 }}>
+                  {canApprove && (
+                    <button className="chip-btn" disabled={busy} onClick={() => void decide(item, "approved")} style={{ background: "#1f8f4e", color: "#fff", border: "none", padding: "10px 14px", borderRadius: 10, fontWeight: 700 }}>
+                      {busy ? "Working..." : "Confirm & credit"}
+                    </button>
+                  )}
+                  {canCancel && (
+                    <button className="chip-btn danger" disabled={busy} onClick={() => void decide(item, "cancelled")} style={{ padding: "10px 14px", borderRadius: 10, fontWeight: 700 }}>
+                      {busy ? "Working..." : "Cancel"}
+                    </button>
+                  )}
+                  {item.paymentUrl && (
+                    <a href={item.paymentUrl} target="_blank" rel="noreferrer" className="chip-btn" style={{ textDecoration: "none", padding: "10px 14px", borderRadius: 10 }}>
+                      Open link
+                    </a>
+                  )}
+                </div>
+
+                {status === "completed" && credited && (
+                  <div style={{ marginTop: 12, fontSize: 12, color: "#9ee7b2" }}>Credited to wallet{item.creditedAt ? ` on ${new Date(item.creditedAt).toLocaleString()}` : ""}.</div>
+                )}
+                {status === "waiting" && (
+                  <div style={{ marginTop: 12, fontSize: 12, color: "rgba(255,255,255,.55)" }}>Waiting for payment confirmation from NardoPay webhook.</div>
                 )}
               </article>
             );
@@ -1543,12 +1454,12 @@ function NardoPaySubmissions() {
       )}
 
       {!collapsed && items.length > visible && (
-        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 3, items.length))}>
+        <button className="live-more" onClick={() => setVisible((count) => Math.min(count + 4, items.length))} style={{ marginTop: 14 }}>
           View more <span>{items.length - visible} remaining</span>
         </button>
       )}
-      {!collapsed && visible > 3 && items.length > 3 && (
-        <button className="live-more subtle" onClick={() => setVisible(3)}>Show less</button>
+      {!collapsed && visible > 4 && items.length > 4 && (
+        <button className="live-more subtle" onClick={() => setVisible(4)}>Show less</button>
       )}
     </section>
   );

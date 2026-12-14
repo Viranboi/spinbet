@@ -342,6 +342,37 @@ module.exports = async (req, res) => {
       return json(res, 200, { ok: true, items: await listClaimUsers("nardoRequest") });
     }
 
+    if (action === "nardoDecide") {
+      if (!isAdmin(user)) return json(res, 403, { error: "Support only" });
+      const uid = String(body.id || body.uid || "");
+      if (!uid) return json(res, 400, { error: "id is required" });
+      const item = await getClaim(uid, "nardoRequest");
+      if (!item) return json(res, 404, { error: "NardoPay request not found" });
+      const decision = String(body.status || "");
+      if (!["approved", "cancelled", "rejected"].includes(decision)) {
+        return json(res, 400, { error: "Invalid decision" });
+      }
+      if (decision === "cancelled" || decision === "rejected") {
+        if (!["waiting", "expired"].includes(item.status)) {
+          return json(res, 409, { error: `Request is already ${item.status}` });
+        }
+        item.status = decision;
+        item.decidedAt = Date.now();
+        item.decidedBy = user.email;
+        await setClaim(uid, "nardoRequest", item);
+        return json(res, 200, { ok: true, item: { ...item, id: item.depositId || uid } });
+      }
+      if (item.status !== "completed") {
+        return json(res, 409, { error: "Only completed payments can be approved" });
+      }
+      item.credited = true;
+      item.creditedAt = Date.now();
+      item.approvedAt = Date.now();
+      item.approvedBy = user.email;
+      await setClaim(uid, "nardoRequest", item);
+      return json(res, 200, { ok: true, item: { ...item, id: item.depositId || uid } });
+    }
+
     const id = String(body.id || "");
     if (!id && !["withdrawCreate", "withdrawList"].includes(action)) return json(res, 400, { error: "id is required" });
 
