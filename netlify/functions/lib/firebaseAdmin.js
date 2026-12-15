@@ -17,25 +17,45 @@ function getServiceAccount() {
 let cachedToken = null;
 let cachedTokenExp = 0;
 
+function b64url(input) {
+  const bytes = input instanceof ArrayBuffer ? new Uint8Array(input)
+    : ArrayBuffer.isView(input) ? new Uint8Array(input.buffer, input.byteOffset, input.byteLength)
+    : Buffer.from(String(input));
+  let str = "";
+  for (const b of bytes) str += String.fromCharCode(b);
+  return btoa(str).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
+}
+
+async function signRs256(privateKeyPem, data) {
+  const pem = String(privateKeyPem || "").replace(/-----[^-]+-----/g, "").replace(/\s+/g, "");
+  if (!pem) throw new Error("Missing service account private key");
+  const der = Uint8Array.from(atob(pem), (c) => c.charCodeAt(0));
+  const subtle = globalThis.crypto?.subtle;
+  if (subtle) {
+    const key = await subtle.importKey("pkcs8", der, { name: "RSASSA-PKCS1-v1_5", hash: "SHA-256" }, false, ["sign"]);
+    const sig = await subtle.sign("RSASSA-PKCS1-v1_5", key, new TextEncoder().encode(data));
+    return b64url(sig);
+  }
+  const nodeCrypto = require("node:crypto");
+  const signer = nodeCrypto.createSign("RSA-SHA256");
+  signer.update(data); signer.end();
+  return signer.sign(privateKeyPem).toString("base64url");
+}
+
 async function getAccessToken() {
   const now = Math.floor(Date.now() / 1000);
   if (cachedToken && cachedTokenExp - 60 > now) return cachedToken;
   const sa = getServiceAccount();
   if (!sa?.client_email || !sa?.private_key) throw new Error("FIREBASE_SERVICE_ACCOUNT not configured");
-  const crypto = require("node:crypto");
-  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url");
-  const payload = Buffer.from(JSON.stringify({
+  const header = b64url(new TextEncoder().encode(JSON.stringify({ alg: "RS256", typ: "JWT" })));
+  const payload = b64url(new TextEncoder().encode(JSON.stringify({
     iss: sa.client_email,
     scope: "https://www.googleapis.com/auth/identitytoolkit https://www.googleapis.com/auth/cloud-platform",
     aud: "https://oauth2.googleapis.com/token",
     iat: now,
     exp: now + 3600,
-  })).toString("base64url");
-  const signer = crypto.createSign("RSA-SHA256");
-  signer.update(`${header}.${payload}`);
-  signer.end();
-  const sig = signer.sign(sa.private_key).toString("base64url");
-  const jwt = `${header}.${payload}.${sig}`;
+  })));
+  const jwt = `${header}.${payload}.${await signRs256(sa.private_key, `${header}.${payload}`)}`;
   const res = await fetch("https://oauth2.googleapis.com/token", {
     method: "POST",
     headers: { "Content-Type": "application/x-www-form-urlencoded" },
