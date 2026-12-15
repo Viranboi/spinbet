@@ -55,11 +55,31 @@ function verifier() {
   return verifierApp.auth();
 }
 
+async function verifyTokenViaGoogle(token) {
+  const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
+  if (!res.ok) return null;
+  const data = await res.json().catch(() => null);
+  if (!data || data.aud !== PROJECT_ID) return null;
+  const iss = String(data.iss || "");
+  if (iss !== `https://securetoken.google.com/${PROJECT_ID}` && iss !== "https://accounts.google.com") return null;
+  return {
+    uid: data.sub || data.user_id,
+    email: data.email || "",
+    name: data.name || data.email || "",
+    picture: data.picture || "",
+  };
+}
+
 async function verifyToken(header) {
   const match = String(header || "").match(/^Bearer (.+)$/i);
   if (!match) return null;
+  const token = match[1];
   try {
-    return await verifier().verifyIdToken(match[1]);
+    const decoded = await verifier().verifyIdToken(token);
+    if (decoded?.uid) return decoded;
+  } catch {}
+  try {
+    return await verifyTokenViaGoogle(token);
   } catch {
     return null;
   }
