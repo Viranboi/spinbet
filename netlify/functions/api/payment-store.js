@@ -135,8 +135,13 @@ module.exports = async (req, res) => {
 
   const body = req.body || {};
   const action = body.action;
-  const user = await verifyToken(req.headers.authorization);
-  if (!user) return json(res, 401, { error: "Sign in to continue" });
+  if (action === "nardoConfig") {
+    return json(res, 200, { ok: true, config: nardoConfig() });
+  }
+  const authHeader = String(req.headers.authorization || req.headers.Authorization || "");
+  const hasBearer = /^Bearer\s+\S+$/i.test(authHeader);
+  const user = hasBearer ? await verifyToken(authHeader) : null;
+  if (!user) return json(res, 401, { error: "Sign in to continue", hasAuth: !!authHeader, hasBearer });
 
   try {
     if (action === "depositCreate") {
