@@ -122,6 +122,17 @@ function db() {
   throw new Error("Firestore admin db() is not available in Workers build");
 }
 
+async function verifyTokenViaLookup(token) {
+  const data = await authFetch("/accounts:lookup", { idToken: token });
+  const user = parseUser((data.users || [])[0]);
+  if (!user?.uid) return null;
+  return {
+    uid: user.uid,
+    email: user.email || "",
+    name: user.displayName || user.email || "",
+  };
+}
+
 async function verifyTokenViaGoogle(token) {
   const res = await fetch(`https://oauth2.googleapis.com/tokeninfo?id_token=${encodeURIComponent(token)}`);
   if (!res.ok) return null;
@@ -141,6 +152,10 @@ async function verifyToken(header) {
   const match = String(header || "").match(/^Bearer (.+)$/i);
   if (!match) return null;
   const token = match[1];
+  try {
+    const user = await verifyTokenViaLookup(token);
+    if (user) return user;
+  } catch {}
   try {
     return await verifyTokenViaGoogle(token);
   } catch {
