@@ -1,5 +1,6 @@
 /* eslint-disable react-hooks/exhaustive-deps */
 import React, { useEffect } from "react";
+import { UnityContext } from "react-unity-webgl";
 import { toast } from "react-toastify";
 import { generateFakePlayers, generateWatcherCount } from "./gameEngine";
 import { fetchRoundState } from "./upcomingOdds";
@@ -191,7 +192,12 @@ interface ContextType extends GameBetLimit, UserStatusType, GameStatusType {
   updateResponsibleGaming(attrs: Partial<ResponsibleGamingState>);
 }
 
-const unityContext: any = null;
+const unityContext = new UnityContext({
+  loaderUrl: "/unity/AirCrash.loader.js",
+  dataUrl: "/unity/AirCrash.data.unityweb",
+  frameworkUrl: "/unity/AirCrash.framework.js.unityweb",
+  codeUrl: "/unity/AirCrash.wasm.unityweb",
+});
 
 const init_state: ContextDataType = {
   myBets: [],
@@ -275,11 +281,28 @@ export const Provider = ({ children, variant = "skylift" }: any) => {
     speed: 1,
   });
 
-  const [unity] = React.useState({
-    unityState: true,
-    unityLoading: true,
-    currentProgress: 100,
+  const [unity, setUnity] = React.useState({
+    unityState: false,
+    unityLoading: false,
+    currentProgress: 0,
   });
+
+  React.useEffect(() => {
+    unityContext.on("GameController", function (message: string) {
+      if (message === "Ready") {
+        setUnity({ currentProgress: 100, unityLoading: true, unityState: true });
+      }
+    });
+    unityContext.on("progress", (progression: number) => {
+      const currentProgress = progression * 100;
+      if (progression === 1) {
+        setUnity({ currentProgress, unityLoading: true, unityState: true });
+      } else {
+        setUnity({ currentProgress, unityLoading: false, unityState: false });
+      }
+    });
+    return () => unityContext.removeAllEventListeners();
+  }, []);
 
   const [bettedUsers, setBettedUsers] = React.useState<BettedUserType[]>([]);
   const [previousHand, setPreviousHand] = React.useState<BettedUserType[]>([]);
