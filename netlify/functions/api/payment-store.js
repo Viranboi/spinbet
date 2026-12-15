@@ -109,8 +109,11 @@ function nardoConfig() {
 
 function publicOrigin(req) {
   if (process.env.NARDOPAY_SITE_URL) return String(process.env.NARDOPAY_SITE_URL).replace(/\/$/, "");
-  if (String(req?.headers?.host || "").includes("aviatorpredictor.store")) return "https://aviatorpredictor.store";
-  if (String(req?.headers?.host || "").includes("aviator-crash-rose")) return "https://aviator-crash-rose.vercel.app";
+  const host = String(req?.headers?.["x-forwarded-host"] || req?.headers?.host || "").split(",")[0].trim();
+  if (host) {
+    const proto = String(req?.headers?.["x-forwarded-proto"] || "https").split(",")[0].trim() || "https";
+    return `${proto}://${host}`;
+  }
   if (process.env.VERCEL_URL) return `https://${process.env.VERCEL_URL}`;
   return "https://aviatorpredictor.store";
 }
