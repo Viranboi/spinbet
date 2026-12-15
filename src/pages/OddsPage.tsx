@@ -1,7 +1,7 @@
 import React from "react";
 import { useLocation } from "react-router-dom";
 import "./OddsPage.scss";
-import { getUpcomingOdds } from "../upcomingOdds";
+import { fetchRoundState, syncedNow } from "../upcomingOdds";
 import { db } from "../firebase";
 import { doc, getDoc } from "firebase/firestore";
 
@@ -39,6 +39,8 @@ export default function OddsPage() {
   const [variantBlocked, setVariantBlocked] = React.useState(false);
   const [finished, setFinished] = React.useState<number | null>(loadLast);
   const [currentOdd, setCurrentOdd] = React.useState<number | null>(null);
+  const [liveOdd, setLiveOdd] = React.useState<number | null>(null);
+  const [phase, setPhase] = React.useState<"BET" | "PLAYING" | "GAMEEND">("BET");
   const [nextOdd, setNextOdd] = React.useState<number | null>(null);
   const [running, setRunning] = React.useState(true);
   const [allowed, setAllowed] = React.useState(false);
@@ -47,6 +49,7 @@ export default function OddsPage() {
   const [history, setHistory] = React.useState<number[]>([]);
   const runningRef = React.useRef(true);
   const headRef = React.useRef<number | null>(null);
+  const roundRef = React.useRef<any>(null);
   const logEndRef = React.useRef<HTMLDivElement>(null);
   const logsRef = React.useRef(logs);
   logsRef.current = logs;
@@ -67,8 +70,10 @@ export default function OddsPage() {
   addLogRef.current = addLog;
 
   const fetchOdds = React.useCallback(async () => {
-    const odds = await getUpcomingOdds();
+    const state = await fetchRoundState();
+    const odds = [state.current, ...(state.next || [])];
     if (!odds.length) return;
+    roundRef.current = state;
 
     const prevHead = headRef.current;
     if (prevHead !== null && odds[0] !== prevHead) {
@@ -121,9 +126,34 @@ export default function OddsPage() {
     fetchOdds();
     const id = setInterval(() => {
       if (runningRef.current) fetchOdds();
-    }, 500);
+    }, 1000);
     return () => clearInterval(id);
   }, [fetchOdds, allowed]);
+
+  React.useEffect(() => {
+    if (!allowed) return;
+    const id = setInterval(() => {
+      const st = roundRef.current;
+      if (!st) return;
+      const nowMs = syncedNow();
+      const elapsed = Math.max(0, nowMs - st.roundStart);
+      const betMs = st.betMs || 4000;
+      const playMs = st.playMs || 10000;
+      const crash = Number(st.current || 1);
+      if (elapsed < betMs) {
+        setPhase("BET");
+        setLiveOdd(1);
+      } else if (elapsed < betMs + playMs) {
+        setPhase("PLAYING");
+        const p = Math.max(0, Math.min(1, (elapsed - betMs) / playMs));
+        setLiveOdd(Math.max(1, Math.min(crash, Math.pow(Math.max(1, crash), p))));
+      } else {
+        setPhase("GAMEEND");
+        setLiveOdd(crash);
+      }
+    }, 50);
+    return () => clearInterval(id);
+  }, [allowed]);
 
   React.useEffect(() => {
     logEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -240,7 +270,10 @@ export default function OddsPage() {
                 <span className="live-indicator" /> [ LIVE ODDS ]
               </div>
               <div className={`odd-block-value current-val ${running ? "" : "frozen"}`}>
-                {currentOdd === null ? "..." : `${currentOdd.toFixed(2)}x`}
+                {liveOdd === null ? "..." : `${liveOdd.toFixed(2)}x`}
+              </div>
+              <div style={{fontSize:12,opacity:.7,marginTop:6}}>
+                {phase === "BET" ? "BETTING" : phase === "PLAYING" ? "FLYING" : "CRASHED"} · target {currentOdd ? currentOdd.toFixed(2) + "x" : "--"}
               </div>
             </div>
 

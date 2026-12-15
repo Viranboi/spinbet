@@ -48,7 +48,7 @@ function SkyLiftGame({ gameName }: { gameName: string }) {
             <div className="waiting">
               <div style={{ width: `${Math.max(2, currentProgress)}%` }}></div>
             </div>
-            <p>{Math.round(currentProgress)}%</p>
+            <p>Loading {Math.round(currentProgress)}%</p>
           </div>
         </div>
       )}
