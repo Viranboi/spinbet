@@ -22,7 +22,7 @@ export default function WebGLStarter() {
       const getCurrentTime = (e: number) => {
         const elapsedMs = Date.now() - startTime;
         const p = Math.max(0, Math.min(1, elapsedMs / 10000));
-        const current = Math.max(1, Math.pow(Math.max(1, crash), p));
+        const current = Math.max(1, Math.min(crash, Math.pow(Math.max(1, crash), p)));
         if (current > 2 && e === 2) setFlag(3);
         else if (current > 10 && e === 3) setFlag(4);
         setTarget((prev) => Math.max(prev, current));
@@ -74,7 +74,7 @@ export default function WebGLStarter() {
           <div className={`crashtext ${GameState === "GAMEEND" && "red"}`}>
             {GameState === "GAMEEND" && <div className="flew-away">FLEW AWAY!</div>}
             <div>
-              {target - 0.01 >= 1 ? Number(target - 0.01).toFixed(2) : "1.00"} <span className="font-[900]">x</span>
+              {(GameState === "GAMEEND" ? Number(currentNum) : target).toFixed(2)} <span className="font-[900]">x</span>
             </div>
           </div>
         )}
