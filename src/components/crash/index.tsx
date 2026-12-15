@@ -17,28 +17,27 @@ export default function WebGLStarter() {
     let myInterval: any;
     if (GameState === "PLAYING") {
       setFlag(2);
-      let startTime = Date.now() - time;
+      const startTime = Date.now() - time;
+      const crash = currentNum;
       const getCurrentTime = (e: number) => {
-        const currentTime = (Date.now() - startTime) / 1000;
-        const current = 1 + 0.06 * currentTime + Math.pow((0.06 * currentTime), 2) - Math.pow((0.04 * currentTime), 3) + Math.pow((0.04 * currentTime), 4);
-        if (current > 2 && e === 2) {
-          setFlag(3);
-        } else if (current > 10 && e === 3) {
-          setFlag(4);
-        }
-        setTarget(current);
+        const elapsedMs = Date.now() - startTime;
+        const p = Math.max(0, Math.min(1, elapsedMs / 10000));
+        const current = Math.max(1, Math.pow(Math.max(1, crash), p));
+        if (current > 2 && e === 2) setFlag(3);
+        else if (current > 10 && e === 3) setFlag(4);
+        setTarget((prev) => Math.max(prev, current));
         setCurrentTarget(current);
       };
       myInterval = setInterval(() => {
         getCurrentTime(currentFlag);
-      }, 20);
+      }, 50);
     } else if (GameState === "GAMEEND") {
       setFlag(5);
       setCurrentTarget(currentNum);
       setTarget(currentNum);
     } else if (GameState === "BET") {
       setFlag(1);
-      let startWaiting = Date.now() - time;
+      const startWaiting = Date.now() - time;
       setTarget(1);
       setCurrentTarget(1);
       myInterval = setInterval(() => {

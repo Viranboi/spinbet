@@ -40,16 +40,16 @@ function SkyLiftGame({ gameName }: { gameName: string }) {
   return (
     <div className="main-container">
       {!unityLoading && (
-        <div className="spribe-splash">
-          <img src="/assets/spribe-loading.png" alt="Powered by Spribe" className="spribe-loading-img" />
-          <div className="spribe-progress">
-            <div className="spribe-progress-bar" style={{ width: `${Math.max(2, currentProgress)}%` }} />
+        <div className="myloading">
+          <div className="loading-container">
+            <div className="rotation">
+              <img alt="propeller" src="/assets/images/propeller.png"></img>
+            </div>
+            <div className="waiting">
+              <div style={{ width: `${Math.max(2, currentProgress)}%` }}></div>
+            </div>
+            <p>{Math.round(currentProgress)}%</p>
           </div>
-          <div className="spribe-progress-text">{Math.round(currentProgress)}%</div>
-          <div className="spribe-dots">
-            <i /><i /><i />
-          </div>
-          <div className="spribe-progress-hint">Loading game engine… large 3D assets may take a moment on slow connections.</div>
         </div>
       )}
       {rechargeState && (
