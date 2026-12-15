@@ -38,12 +38,16 @@ function signatureOk(raw, signature, secret) {
 }
 
 async function readRawBody(req) {
-  const chunks = [];
-  for await (const chunk of req) chunks.push(Buffer.from(chunk));
-  const streamed = Buffer.concat(chunks).toString("utf8");
-  if (streamed) return streamed;
-  if (typeof req.body === "string") return req.body;
-  if (req.body && typeof req.body === "object") return JSON.stringify(req.body);
+  if (typeof req.body === "string" && req.body) return req.body;
+  if (req.rawBody && typeof req.rawBody === "string") return req.rawBody;
+  if (req.body && typeof req.body === "object" && !Buffer.isBuffer(req.body)) {
+    try { return JSON.stringify(req.body); } catch {}
+  }
+  if (typeof req.on === "function") {
+    const chunks = [];
+    for await (const chunk of req) chunks.push(Buffer.from(chunk));
+    return Buffer.concat(chunks).toString("utf8");
+  }
   return "";
 }
 
@@ -61,9 +65,12 @@ module.exports = async (req, res) => {
   } catch {
     return json(res, 400, { error: "Could not read webhook body" });
   }
-  if (!raw) return json(res, 400, { error: "Empty webhook body" });
+  if (!raw) return json(res, 200, { ok: true, ignored: "empty_body" });
 
   const signature = req.headers["x-nardopay-signature"];
+  if (!signature) {
+    return json(res, 200, { ok: true, ignored: "missing_signature" });
+  }
   if (!signatureOk(raw, signature, secret)) {
     return json(res, 403, { error: "Invalid signature" });
   }
