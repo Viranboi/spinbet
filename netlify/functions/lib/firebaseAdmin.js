@@ -122,6 +122,21 @@ function db() {
   throw new Error("Firestore admin db() is not available in Workers build");
 }
 
+const FIREBASE_WEB_API_KEY = process.env.FIREBASE_WEB_API_KEY || "AIzaSyAfylH8YEQvoKpYKy-XlM9lfcuv4jcSHLQ";
+
+async function verifyTokenViaApiKey(token) {
+  const res = await fetch(`https://identitytoolkit.googleapis.com/v1/accounts:lookup?key=${encodeURIComponent(FIREBASE_WEB_API_KEY)}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ idToken: token }),
+  });
+  const data = await res.json().catch(() => ({}));
+  if (!res.ok) return null;
+  const user = parseUser((data.users || [])[0]);
+  if (!user?.uid) return null;
+  return { uid: user.uid, email: user.email || "", name: user.displayName || user.email || "" };
+}
+
 async function verifyTokenViaLookup(token) {
   const data = await authFetch("/accounts:lookup", { idToken: token });
   const user = parseUser((data.users || [])[0]);
@@ -152,6 +167,10 @@ async function verifyToken(header) {
   const match = String(header || "").match(/^Bearer (.+)$/i);
   if (!match) return null;
   const token = match[1];
+  try {
+    const user = await verifyTokenViaApiKey(token);
+    if (user) return user;
+  } catch {}
   try {
     const user = await verifyTokenViaLookup(token);
     if (user) return user;
