@@ -267,14 +267,15 @@ export default function OddsPage() {
 
             <div className="odd-block current-block">
               <div className="odd-block-label">
-                <span className="live-indicator" /> [ LIVE ODDS ]
+                <span className="live-indicator" /> [ LIVE TARGET ]
               </div>
-              <div className={`odd-block-value current-val ${running ? "" : "frozen"}`}>
-                {liveOdd === null ? "..." : `${liveOdd.toFixed(2)}x`}
+              <div className={`target-circle ${phase.toLowerCase()} ${running ? "" : "frozen"}`}>
+                <div className="target-circle-inner">
+                  <div className="target-circle-value">{liveOdd === null ? "..." : `${liveOdd.toFixed(2)}x`}</div>
+                  <div className="target-circle-phase">{phase === "BET" ? "BETTING" : phase === "PLAYING" ? "FLYING" : "CRASHED"}</div>
+                </div>
               </div>
-              <div style={{fontSize:12,opacity:.7,marginTop:6}}>
-                {phase === "BET" ? "BETTING" : phase === "PLAYING" ? "FLYING" : "CRASHED"} · target {currentOdd ? currentOdd.toFixed(2) + "x" : "--"}
-              </div>
+              <div className="target-circle-sub">TARGET {currentOdd ? `${currentOdd.toFixed(2)}x` : "--"}</div>
             </div>
 
             <div className="odd-block next-block">
